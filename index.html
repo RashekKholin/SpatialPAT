@@ -222,7 +222,51 @@ function drawSolid(cubes,angle=35,elevation=32) {
  const scale=Math.min(210/(maxX-minX),170/(maxY-minY));
  return svg(faces.sort((a,b)=>a.depth-b.depth).map(f=>poly(f.points.map(p=>[25+(p[0]-minX)*scale,20+(p[1]-minY)*scale]),f.color)).join(''),260,215);
 }
-function nextQuestion(type,seed,level=1,generation=4) {
+
+function irregularAperture(q,seed,level){
+ const rand=seeded(seed),width=4+level,depth=3+rand(2)+level;
+ const cells=[];
+ // Overlapping runs leave a connected footprint with recessed edges.
+ for(let y=0;y<depth;y++){
+  const left=y===0?1:rand(2),right=width-(y===depth-1?1:rand(2));
+  for(let x=left;x<right;x++){
+   const height=1+rand(2+level)+(x===1&&y===1?2:0);
+   for(let z=0;z<height;z++)cells.push([x,y,z]);
+  }
+ }
+ const projections=[0,1,2].map(axis=>projectCells(cells,axis));
+ const forbidden=new Set(projections.map(silhouetteSignature));
+ for(const axis of mix([0,1,2],rand)){
+  const shape=projections[axis],w=Math.max(...shape.map(p=>p[0]))+1,h=Math.max(...shape.map(p=>p[1]))+1;
+  if(shape.length===w*h)continue;
+  const at=new Set(shape.map(p=>p.join(','))),neighbors=([x,y])=>[[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
+  const boundary=shape.filter(p=>neighbors(p).some(n=>!at.has(n.join(','))));
+  const gaps=[];
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(!at.has([x,y].join(','))&&neighbors([x,y]).some(n=>at.has(n.join(','))))gaps.push([x,y]);
+  const others=[],seen=new Set(forbidden);
+  for(const [cut,add] of mix(boundary.flatMap(c=>gaps.map(g=>[c,g])),rand)){
+   const alt=shape.filter(p=>p!==cut).concat([add]),occupied=new Set(alt.map(p=>p.join(',')));
+   if(![0,1].every(i=>Math.min(...alt.map(p=>p[i]))===0&&Math.max(...alt.map(p=>p[i]))===[w-1,h-1][i]))continue;
+   const queue=[alt[0]],visited=new Set([alt[0].join(',')]);
+   for(let i=0;i<queue.length;i++)for(const n of neighbors(queue[i])){const k=n.join(',');if(occupied.has(k)&&!visited.has(k)){visited.add(k);queue.push(n)}}
+   if(visited.size!==alt.length)continue;
+   const signature=silhouetteSignature(alt);
+   if(seen.has(signature))continue;
+   others.push(alt);seen.add(signature);if(others.length===4)break;
+  }
+  if(others.length<4)continue;
+  const options=mix([shape,...others],rand);
+  q.prompt='Which opening exactly matches a front, end, or top view of this solid?';
+  q.diagram=drawSolid(cells);q.model=cells;q.steps=projections.map(drawSilhouette);
+  q.choices=options.map(drawSilhouette);q.key=options.indexOf(shape);
+  q.why='The '+['end','front','top'][axis]+' view matches. All five openings have the same width, height, and area. Compare where the outline steps inward or outward.';
+  q.evidence={kind:'projection',cubes:cells,options};q.note='The solid may be turned before it passes through the opening.';
+  return q;
+ }
+ return irregularAperture(q,(seed+2654435761)>>>0,level);
+}
+
+function nextQuestion(type,seed,level=1,generation=5) {
  const q=enhanced(type,seed,level);
  q.skill=['Aperture outline','Orthographic views','Angle discrimination','Fold reflections','Exposed faces','Face orientation'][type];
  if(type===5&&generation>=4){
@@ -246,6 +290,7 @@ function nextQuestion(type,seed,level=1,generation=4) {
  return q;
  }
  if(type!==0)return q;
+ if(generation>=5)return irregularAperture(q,seed,level);
  const rand=seeded(seed),size=level+2,cubes=[];
  // A connected base supports all raised columns.
  for(let x=0;x<size;x++)for(let y=0;y<size;y++){
@@ -340,7 +385,7 @@ const count=s=>s.total||Math.max(s.index+1,s.answers.length,1);
 function account(){let s=active();if(s&&!s.done&&!review&&!document.hidden){s.times[s.index]=(s.times[s.index]||0)+(Date.now()-entered)/1000}entered=Date.now()}
 function finish(s){account();s.done=true;s.completed=Date.now();data.history.push(structuredClone(s));data.history=data.history.slice(-100);save();review=false;render()}
 function start(type,retry){
- data.sessions[route()]={generator:4,type,level:Number(document.querySelector('#level')?.value||1),total:retry?retry.length:type===6?90:Number(document.querySelector('#length').value),seed:Math.floor(Math.random()*4294967296),index:0,answers:[],flags:[],times:[],end:type===6?Date.now()+3600000:document.querySelector('#timed')?.checked?Date.now()+Number(document.querySelector('#minutes').value)*60000:0,done:false,retry};
+ data.sessions[route()]={generator:5,type,level:Number(document.querySelector('#level')?.value||1),total:retry?retry.length:type===6?90:Number(document.querySelector('#length').value),seed:Math.floor(Math.random()*4294967296),index:0,answers:[],flags:[],times:[],end:type===6?Date.now()+3600000:document.querySelector('#timed')?.checked?Date.now()+Number(document.querySelector('#minutes').value)*60000:0,done:false,retry};
  save();review=false;render();
 }
 function steps(q){return '<details class="explanation"><summary>Visual explanation</summary><p>'+q.why+'</p>'+interactiveExplanation(q)+'</details>'}
@@ -353,7 +398,7 @@ function render(){
  app.innerHTML='<h1>Your progress</h1><p>Completed sessions · most recent 100 retained. Improvement compares the latest 30 questions with the preceding 30.</p><div class="table"><table><thead><tr><th>Skill</th><th>Questions</th><th>Accuracy</th><th>Average active time</th><th>Improvement</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+difficultySummary()+mistakeSummary()+'<h2>Recent sessions</h2>'+data.history.slice(-10).reverse().map(s=>'<p>'+new Date(s.completed).toLocaleDateString()+' · '+(names[s.type]||'Simulation')+' · '+accuracy(s)+'%</p>').join('')+'<p>Review missed questions from each completed session to revisit geometry errors. Unanswered questions are counted as missed in accuracy.</p><button id="export">Export progress</button><label class="button">Import progress <input id="import" type="file" accept="application/json"></label><p id="status" role="status"></p>';
  document.querySelector('#export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({version:2,...data})],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='spatialpat-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  document.querySelector('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>5000000)throw Error();let v=JSON.parse(await f.text());if(v.version!==2||!Array.isArray(v.history)||v.history.length>100||!v.sessions)throw Error();
- let valid=s=>s&&[1,2,3,4].includes(s.generator??2)&&Number.isInteger(s.type)&&s.type>=0&&s.type<=6&&Number.isInteger(s.level)&&s.level>=0&&s.level<=2&&Number.isInteger(s.total)&&s.total>=0&&s.total<=1000&&Number.isInteger(s.index)&&s.index>=0&&s.index<1000&&Number.isFinite(s.seed)&&Array.isArray(s.answers)&&s.answers.length<=1000&&s.answers.every(a=>a==null||Number.isInteger(a)&&a>=0&&a<5)&&Array.isArray(s.times)&&s.times.every(t=>Number.isFinite(t)&&t>=0)&&Array.isArray(s.flags)&&(!s.retry||s.retry.length<=1000&&s.retry.every(x=>Number.isInteger(x.type)&&x.type>=0&&x.type<6&&Number.isFinite(x.seed)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=2&&[1,2,3].includes(x.generator??2)))&&Number.isFinite(s.end);
+ let valid=s=>s&&[1,2,3,4,5].includes(s.generator??2)&&Number.isInteger(s.type)&&s.type>=0&&s.type<=6&&Number.isInteger(s.level)&&s.level>=0&&s.level<=2&&Number.isInteger(s.total)&&s.total>=0&&s.total<=1000&&Number.isInteger(s.index)&&s.index>=0&&s.index<1000&&Number.isFinite(s.seed)&&Array.isArray(s.answers)&&s.answers.length<=1000&&s.answers.every(a=>a==null||Number.isInteger(a)&&a>=0&&a<5)&&Array.isArray(s.times)&&s.times.every(t=>Number.isFinite(t)&&t>=0)&&Array.isArray(s.flags)&&(!s.retry||s.retry.length<=1000&&s.retry.every(x=>Number.isInteger(x.type)&&x.type>=0&&x.type<6&&Number.isFinite(x.seed)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=2&&[1,2,3].includes(x.generator??2)))&&Number.isFinite(s.end);
  if(!v.history.every(valid)||!Object.entries(v.sessions).every(([k,s])=>[...routes,'simulation'].includes(k)&&valid(s)))throw Error();
  if(confirm('Replace local progress with this file?')){data={sessions:v.sessions,history:v.history};save();render()}}catch{document.querySelector('#status').textContent='Import failed. Choose a valid SpatialPAT export under 5 MB.'}};return
  }
