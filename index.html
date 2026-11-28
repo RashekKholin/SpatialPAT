@@ -2,7 +2,17 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SpatialPAT · Practice studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#172f31;font:17px/1.5 "Segoe UI",system-ui,sans-serif}header,main,footer{max-width:1060px;margin:auto;padding:24px}header{border-bottom:1px solid #bcbfb5;display:flex;justify-content:space-between}a{color:#19594f}header a{text-decoration:none;font-weight:750}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1}h1{font-size:clamp(38px,6vw,64px);margin:32px 0 15px}h2{font-size:30px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:15px}.card,.panel{background:#fffef8;border:1px solid #bec6bd;border-radius:12px;padding:20px}.card{text-decoration:none;color:inherit}.card:hover,button:hover{border-color:#176554;background:#edf3e9}.card strong{display:block;font-size:21px}.card svg{height:88px}.banner{background:#173f3b;color:white;padding:24px;border-radius:12px;margin:24px 0}.banner a{color:#e4ffba}svg{width:100%;height:160px;display:block}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0}button{font:inherit;background:white;color:inherit;border:1px solid #84958a;border-radius:8px;padding:10px 16px;cursor:pointer;margin:3px}.choices button{margin:0}.choices svg{height:94px}button[aria-pressed=true]{background:#d7ecd3;border:2px solid #1b6752}button:disabled{cursor:default}footer{border-top:1px solid #bec6bd;font-size:14px;margin-top:35px}small{color:#425b54}.clock{font-variant-numeric:tabular-nums}summary{cursor:pointer}
-label{display:inline-block;margin:10px}select,input{font:inherit;padding:8px;max-width:160px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #bc6c25;outline-offset:3px}.panel svg{height:260px}.choices svg{height:160px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0}.folds,.steps{display:flex;flex-wrap:wrap;gap:10px}.folds figure,.steps figure{flex:1;min-width:140px;margin:0;text-align:center}.steps svg{height:200px}.navigator{display:flex;flex-wrap:wrap}.navigator button{min-width:45px}.answered{background:#d5e7d6}details{padding:12px;border-bottom:1px solid #bec6bd}.note,figcaption{font-size:14px;color:#496157}.table{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #bec6bd}.eyebrow{letter-spacing:.15em;font-size:12px}header{gap:20px;flex-wrap:wrap}.choices button:disabled{opacity:1}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:520px){header,main,footer{padding:16px}.panel svg{height:210px}.choices svg{height:110px}h2{font-size:24px}.folds figure{min-width:100px}input[type=file]{max-width:100%}}@media(prefers-reduced-motion:no-preference){.explanation[open] .steps{animation:appear .3s ease}@keyframes appear{from{opacity:0}to{opacity:1}}}</style><header><a href="#">◈ SpatialPAT</a><nav><a href="#progress">Progress</a> · <a href="#about">About & privacy</a></nav></header><p id="storage-warning" role="status"></p><main id="app"></main><footer>Independent DAT® practice · Free to use · <a href="#about">About & privacy</a></footer>
+label{display:inline-block;margin:10px}select,input{font:inherit;padding:8px;max-width:160px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #bc6c25;outline-offset:3px}.panel svg{height:260px}.choices svg{height:160px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0}.folds,.steps{display:flex;flex-wrap:wrap;gap:10px}.folds figure,.steps figure{flex:1;min-width:140px;margin:0;text-align:center}.steps svg{height:200px}.navigator{display:flex;flex-wrap:wrap}.navigator button{min-width:45px}.answered{background:#d5e7d6}details{padding:12px;border-bottom:1px solid #bec6bd}.note,figcaption{font-size:14px;color:#496157}.table{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #bec6bd}.eyebrow{letter-spacing:.15em;font-size:12px}header{gap:20px;flex-wrap:wrap}.choices button:disabled{opacity:1}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:520px){header,main,footer{padding:16px}.panel svg{height:210px}.choices svg{height:110px}h2{font-size:24px}.folds figure{min-width:100px}input[type=file]{max-width:100%}}@media(prefers-reduced-motion:no-preference){.explanation[open] .steps{animation:appear .3s ease}@keyframes appear{from{opacity:0}to{opacity:1}}}
+.fold-scene{height:360px;perspective:900px;overflow:hidden;display:grid;place-items:center}
+.fold-object{position:relative;width:90px;height:90px;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(var(--turn,-25deg))}
+.netface{position:absolute;width:90px;height:90px;transform-style:preserve-3d;border:2px solid #214b3f;background:#dce8d9d9}
+.netface>span{display:grid;place-items:center;width:100%;height:100%;font-size:30px;font-weight:bold}
+.netface.left{left:-90px;top:0;transform-origin:right;transform:rotateY(calc(-1 * var(--fold,0deg)))}
+.netface.right{left:90px;top:0;transform-origin:left;transform:rotateY(var(--fold,0deg))}
+.netface.top{top:-90px;left:0;transform-origin:bottom;transform:rotateX(var(--fold,0deg))}
+.netface.bottom{top:90px;left:0;transform-origin:top;transform:rotateX(calc(-1 * var(--fold,0deg)))}
+.interactive input[type=range]{min-width:180px}.interactive .visual svg,.frames svg{height:260px}.frame[hidden]{display:none}
+</style><header><a href="#">◈ SpatialPAT</a><nav><a href="#progress">Progress</a> · <a href="#about">About & privacy</a></nav></header><p id="storage-warning" role="status"></p><main id="app"></main><footer>Independent DAT® practice · Free to use · <a href="#about">About & privacy</a></footer>
 <script>
 'use strict';
 const names=['Keyholes','Top–Front–End','Angle Ranking','Hole Punching','Cube Counting','Pattern Folding'];
@@ -146,34 +156,183 @@ function enhanced(type,seed,level=1){
  return q;
 }
 
+
+function seeded(seed) {
+ let state=seed>>>0;
+ return n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n)};
+}
+function mix(values,rand) {
+ const result=values.slice();
+ for(let i=result.length-1;i>0;i--){const j=rand(i+1);[result[i],result[j]]=[result[j],result[i]]}
+ return result;
+}
+function normalizeCells(cells) {
+ const unique=[...new Map(cells.map(p=>[p.join(','),p])).values()];
+ const minX=Math.min(...unique.map(p=>p[0])),minY=Math.min(...unique.map(p=>p[1]));
+ return unique.map(([x,y])=>[x-minX,y-minY]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+}
+function silhouetteSignature(cells) {
+ let variants=[];
+ for(let mirror of [-1,1])for(let rotation=0;rotation<4;rotation++){
+ let transformed=cells.map(([x,y])=>{x*=mirror;for(let i=0;i<rotation;i++)[x,y]=[-y,x];return [x,y]});
+ variants.push(JSON.stringify(normalizeCells(transformed)));
+ }
+ return variants.sort()[0];
+}
+function projectCells(cubes,axis) {
+ return normalizeCells(cubes.map(p=>p.filter((v,i)=>i!==axis)));
+}
+function drawSilhouette(cells) {
+ cells=normalizeCells(cells);
+ const filled=new Set(cells.map(p=>p.join(',')));
+ const scale=23,segments=[];
+ for(const [x,y] of cells){
+ for(const [dx,dy,a,b] of [[-1,0,[x,y],[x,y+1]],[1,0,[x+1,y],[x+1,y+1]],[0,-1,[x,y],[x+1,y]],[0,1,[x,y+1],[x+1,y+1]]]){
+ if(!filled.has([x+dx,y+dy].join(',')))segments.push('M '+a.map(v=>20+v*scale).join(' ')+' L '+b.map(v=>20+v*scale).join(' '));
+ }}
+ const width=(Math.max(...cells.map(p=>p[0]))+1)*scale+40;
+ const height=(Math.max(...cells.map(p=>p[1]))+1)*scale+40;
+ return svg(cells.map(([x,y])=>'<rect x="'+(20+x*scale)+'" y="'+(20+y*scale)+'" width="23" height="23" fill="#d8e7db"/>').join('')+'<path d="'+segments.join(' ')+'" stroke="#254a43" stroke-width="2" fill="none"/>',width,height);
+}
+function drawSolid(cubes,angle=35) {
+ const filled=new Set(cubes.map(p=>p.join(',')));
+ const yaw=angle*Math.PI/180,pitch=.55;
+ const rotate=([x,y,z])=>{
+ const a=x*Math.cos(yaw)-y*Math.sin(yaw),b=x*Math.sin(yaw)+y*Math.cos(yaw);
+ return [a,b*Math.sin(pitch)-z*Math.cos(pitch),b*Math.cos(pitch)+z*Math.sin(pitch)];
+ };
+ const definitions=[
+ [1,0,0,[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],
+ [-1,0,0,[[0,1,0],[0,0,0],[0,0,1],[0,1,1]]],
+ [0,1,0,[[1,1,0],[0,1,0],[0,1,1],[1,1,1]]],
+ [0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],
+ [0,0,1,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],
+ [0,0,-1,[[0,1,0],[1,1,0],[1,0,0],[0,0,0]]]
+ ];
+ let faces=[];
+ for(const p of cubes)for(const [dx,dy,dz,vertices] of definitions){
+ if(filled.has([p[0]+dx,p[1]+dy,p[2]+dz].join(',')))continue;
+ const normal=rotate([dx,dy,dz]);
+ if(normal[2]<=0)continue;
+ const points=vertices.map(v=>rotate(v.map((n,i)=>n+p[i])));
+ faces.push({points,depth:points.reduce((n,p)=>n+p[2],0)/4,color:dz?'#e1ead9':dx?'#91b7a4':'#bdd4c3'});
+ }
+ const points=faces.flatMap(f=>f.points),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
+ const scale=Math.min(210/(maxX-minX),170/(maxY-minY));
+ return svg(faces.sort((a,b)=>a.depth-b.depth).map(f=>poly(f.points.map(p=>[25+(p[0]-minX)*scale,20+(p[1]-minY)*scale]),f.color)).join(''),260,215);
+}
+function nextQuestion(type,seed,level=1) {
+ const q=enhanced(type,seed,level);
+ q.skill=['Aperture outline','Orthographic views','Angle discrimination','Fold reflections','Exposed faces','Face orientation'][type];
+ if(type!==0)return q;
+ const rand=seeded(seed),size=level+2,cubes=[];
+ // A connected base supports all raised columns.
+ for(let x=0;x<size;x++)for(let y=0;y<size;y++){
+ const height=1+rand(level+2);
+ for(let z=0;z<height;z++)cubes.push([x,y,z]);
+ }
+ const projections=[0,1,2].map(axis=>projectCells(cubes,axis));
+ const allowed=new Set(projections.map(silhouetteSignature));
+ const axis=rand(3),correct=projections[axis],candidates=[];
+ for(let attempt=0;candidates.length<4&&attempt<200;attempt++){
+ const cells=correct.map(p=>p.slice()),p=cells[rand(cells.length)];
+ cells.push([p[0]+1,p[1]]);
+ const normalized=normalizeCells(cells),signature=silhouetteSignature(normalized);
+ if(!allowed.has(signature)&&!candidates.some(v=>silhouetteSignature(v)===signature))candidates.push(normalized);
+ if(candidates.length<4){
+ const width=size+attempt+1;
+ const rectangle=Array.from({length:width},(_,x)=>[x,0]);
+ if(!allowed.has(silhouetteSignature(rectangle))&&!candidates.some(v=>silhouetteSignature(v)===silhouetteSignature(rectangle)))candidates.push(rectangle);
+ }
+ }
+ const options=mix([correct,...candidates.slice(0,4)],rand);
+ q.prompt='Which aperture matches an exact principal-view silhouette of this solid? You may rotate the solid.';
+ q.diagram=drawSolid(cubes);
+ q.choices=options.map(drawSilhouette);q.key=options.indexOf(correct);
+ q.why='Inspect the front, end, and top projections. The correct opening matches the '+['end','front','top'][axis]+' projection. The other outlines match none of the three, including their rotations and reflections.';
+ q.steps=projections.map(drawSilhouette);q.model=cubes;
+ q.note='Principal-view aperture practice using connected block solids.';
+ q.evidence={kind:'projection',cubes,options};
+ return q;
+}
+function foldedNet(marks) {
+ const face=(mark,cls,children='')=>'<div class="netface '+cls+'"><span>'+mark+'</span>'+children+'</div>';
+ return '<div class="fold-scene"><div class="fold-object">'+face(marks[1],'center',
+ face(marks[0],'left')+face(marks[2],'right',face(marks[3],'right'))+
+ face(marks[4],'top')+face(marks[5],'bottom'))+'</div></div>';
+}
+function interactiveExplanation(q) {
+ if(q.model)return '<div class="interactive solid-view" data-model="'+encodeURIComponent(JSON.stringify(q.model))+'"><div class="visual">'+drawSolid(q.model)+'</div><label>Rotate solid <input class="rotation" type="range" min="0" max="360" value="35"></label></div>';
+ if(q.skill==='Face orientation'){
+ const marks=[...q.diagram.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m=>m[1]);
+ return '<div class="interactive fold-view">'+foldedNet(marks)+'<label>Fold net <input class="fold-control" type="range" min="0" max="90" value="0"></label><label>Rotate cube <input class="turn-control" type="range" min="-180" max="180" value="-25"></label><button class="play-fold">Play folding</button></div>';
+ }
+ return '<div class="interactive sequence"><div class="frames">'+q.steps.map((v,i)=>'<div class="frame" '+(i?'hidden':'')+'>'+v+'</div>').join('')+'</div><label>Explanation step <input class="step-control" type="range" min="0" max="'+(q.steps.length-1)+'" value="0"></label><button class="play-steps">Play steps</button></div>';
+}
+function difficultySummary() {
+ const buckets=Array.from({length:3},()=>({correct:0,total:0}));
+ for(const s of data.history)for(let i=0;i<count(s);i++){
+ const bucket=buckets[s.retry?.[i]?.level??s.level];
+ if(bucket){bucket.total++;if(s.answers[i]===item(s,i).key)bucket.correct++}
+ }
+ return '<h2>Accuracy by difficulty</h2>'+buckets.map((b,i)=>'<p>'+['Foundation','Standard','Challenge'][i]+' · '+(b.total?Math.round(b.correct/b.total*100)+'% across '+b.total+' questions':'No completed questions')+'</p>').join('');
+}
+function mistakeSummary() {
+ const errors=names.map(()=>({wrong:0,unanswered:0,slow:0}));
+ for(const s of data.history)for(let i=0;i<count(s);i++){
+ const type=s.retry?.[i]?.type??(s.type===6?Math.floor(i/15):s.type),b=errors[type];
+ if(s.answers[i]==null)b.unanswered++;else if(s.answers[i]!==item(s,i).key)b.wrong++;
+ if((s.times[i]||0)>40)b.slow++;
+ }
+ return '<h2>Areas to practice</h2><p>Errors are grouped by the skill tested. Questions taking over 40 active seconds are marked for pacing review.</p>'+errors.map((b,i)=>'<p><a href="#'+routes[i]+'">'+names[i]+'</a> · '+b.wrong+' incorrect · '+b.unanswered+' unanswered · '+b.slow+' over 40s</p>').join('');
+}
+
 const app=document.querySelector('#app');
 const storageKey='spatialpat.v2';
 let data={sessions:{},history:[]},warning='';
 try{const value=JSON.parse(localStorage.getItem(storageKey));if(value&&value.sessions&&Array.isArray(value.history))data=value}catch{}
+try {
+ const previous=JSON.parse(localStorage.getItem('spatialpat.v1')||'{}');
+ if(!data.legacyImported){
+ for(const [hash,old] of Object.entries(previous)){
+ const name=hash.replace(/^#/,'');
+ if(![...routes,'simulation'].includes(name)||data.sessions[name]||!Number.isInteger(old.type)||!Array.isArray(old.answers))continue;
+ data.sessions[name]={...old,generator:1,level:1,total:old.type===6?90:10,times:[],flags:[]};
+ }
+ data.legacyImported=true;
+ }
+}catch{}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{warning='Browser storage is unavailable or full. Export your progress before closing.'}}
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let review=false,entered=Date.now();
 const route=()=>location.hash.slice(1);
 const active=()=>data.sessions[route()];
-const item=(s,i)=>{let ref=s.retry?.[i];return enhanced(ref?.type??(s.type===6?Math.floor(i/15):s.type),ref?.seed??((s.seed+Math.imul(i+1,2654435761))>>>0),ref?.level??s.level)};
+const item=(s,i)=>{
+ const ref=s.retry?.[i],type=ref?.type??(s.type===6?Math.floor(i/15):s.type),seed=ref?.seed??((s.seed+Math.imul(i+1,2654435761))>>>0);
+ const generation=ref?.generator??s.generator??2;
+ let q=generation===1?question(type,seed):generation===2?enhanced(type,seed,ref?.level??s.level):nextQuestion(type,seed,ref?.level??s.level);
+ if(!q.steps)q.steps=[q.diagram,q.choices[q.key]];
+ return q;
+};
 const count=s=>s.total||Math.max(s.index+1,s.answers.length,1);
 function account(){let s=active();if(s&&!s.done&&!review&&!document.hidden){s.times[s.index]=(s.times[s.index]||0)+(Date.now()-entered)/1000}entered=Date.now()}
 function finish(s){account();s.done=true;s.completed=Date.now();data.history.push(structuredClone(s));data.history=data.history.slice(-100);save();review=false;render()}
 function start(type,retry){
- data.sessions[route()]={type,level:Number(document.querySelector('#level')?.value||1),total:retry?retry.length:type===6?90:Number(document.querySelector('#length').value),seed:Math.floor(Math.random()*4294967296),index:0,answers:[],flags:[],times:[],end:type===6?Date.now()+3600000:document.querySelector('#timed')?.checked?Date.now()+Number(document.querySelector('#minutes').value)*60000:0,done:false,retry};
+ data.sessions[route()]={generator:3,type,level:Number(document.querySelector('#level')?.value||1),total:retry?retry.length:type===6?90:Number(document.querySelector('#length').value),seed:Math.floor(Math.random()*4294967296),index:0,answers:[],flags:[],times:[],end:type===6?Date.now()+3600000:document.querySelector('#timed')?.checked?Date.now()+Number(document.querySelector('#minutes').value)*60000:0,done:false,retry};
  save();review=false;render();
 }
-function steps(q){return '<details class="explanation"><summary>Visual explanation</summary><p>'+q.why+'</p><div class="steps">'+q.steps.map((v,i)=>'<figure>'+v+'<figcaption>Step '+(i+1)+'</figcaption></figure>').join('')+'</div></details>'}
+function steps(q){return '<details class="explanation"><summary>Visual explanation</summary><p>'+q.why+'</p>'+interactiveExplanation(q)+'</details>'}
 function accuracy(s){let n=count(s),good=0;for(let i=0;i<n;i++)if(s.answers[i]===item(s,i).key)good++;return Math.round(good/n*100)}
 function render(){
  entered=Date.now();let r=route(),type=routes.indexOf(r);if(r==='simulation')type=6;
- if(r==='about'){app.innerHTML='<h1>About & privacy</h1><p>SpatialPAT is a free independent learning project. DAT® is a trademark of the American Dental Association. This project is unaffiliated with and unendorsed by the ADA.</p><h2>Practice scope</h2><p>These original generated exercises cover six perceptual skills. The simulation uses 90 questions and a 60-minute timer. Several shape families are simplified. Results are practice accuracy, with no validated conversion to DAT scores.</p><h2>Privacy</h2><p>Sessions, answers, flags, timing, and recent history stay in browser local storage. Exported files contain that history. The application has no accounts, analytics, advertising, cookies, or external scripts. GitHub Pages logs visitor IP addresses for security. External links follow their destination privacy policies.</p><p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a></p><h2>Usage terms</h2><p>Use the site freely for personal study. Exercises are provided as available, may contain errors, and carry no promise of exam performance or uninterrupted availability. Applicable statutory rights remain in effect. Do not submit confidential examination items or copied commercial preparation content in reports.</p><h2>Content and accessibility reports</h2><p>Report an issue with the section, question seed, difficulty, and a description of the problem. Avoid posting personal information. Rights holders can identify the material and their claim through the repository.</p><p><a href="https://github.com/RashekKholin/SpatialPAT/issues">Report a problem</a></p><h2>Credits</h2><p>Question code and diagrams are original to this project. This version uses browser APIs and system fonts, with no bundled third-party libraries or assets. Official question illustrations are not reproduced.</p><button id="clear">Clear local progress</button><p id="status" role="status"></p>';document.querySelector('#clear').onclick=()=>{if(confirm('Clear saved sessions and history on this device?')){data={sessions:{},history:[]};localStorage.removeItem('spatialpat.v1');save();document.querySelector('#status').textContent='Local progress cleared.'}};return}
+ if(r==='about'){app.innerHTML='<h1>About & privacy</h1><p>SpatialPAT is a free independent learning project. DAT® is a trademark of the American Dental Association. This project is unaffiliated with and unendorsed by the ADA.</p><h2>Practice scope</h2><p>These original generated exercises cover six perceptual skills. The simulation uses 90 questions and a 60-minute timer. Apertures cover connected block solids, view recognition covers rectangular bar solids, and folding covers marked cube nets. Curved solids, arbitrary polyhedra, and a validated exam difficulty distribution are outside the current coverage. Results are practice accuracy, with no validated conversion to DAT scores.</p><h2>Privacy</h2><p>Sessions, answers, flags, timing, and recent history stay in browser local storage. Exported files contain that history. The application has no accounts, analytics, advertising, cookies, or external scripts. GitHub Pages logs visitor IP addresses for security. External links follow their destination privacy policies.</p><p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a></p><h2>Usage terms</h2><p>Use the site freely for personal study. Exercises are provided as available, may contain errors, and carry no promise of exam performance or uninterrupted availability. Applicable statutory rights remain in effect. Do not submit confidential examination items or copied commercial preparation content in reports.</p><h2>Content and accessibility reports</h2><p>Report an issue with the section, question seed, difficulty, and a description of the problem. Avoid posting personal information. Rights holders can identify the material and their claim through the repository.</p><p><a href="https://github.com/RashekKholin/SpatialPAT/issues">Report a problem</a></p><h2>Credits</h2><p>Question code and diagrams are original to this project. This version uses browser APIs and system fonts, with no bundled third-party libraries or assets. Official question illustrations are not reproduced.</p><button id="clear">Clear local progress</button><p id="status" role="status"></p>';document.querySelector('#clear').onclick=()=>{if(confirm('Clear saved sessions and history on this device?')){data={sessions:{},history:[]};localStorage.removeItem('spatialpat.v1');save();document.querySelector('#status').textContent='Local progress cleared.'}};return}
  if(r==='progress'){
  let rows=names.map((name,t)=>{let all=[];data.history.forEach(s=>{for(let i=0;i<count(s);i++)if((s.retry?.[i]?.type??(s.type===6?Math.floor(i/15):s.type))===t)all.push({ok:s.answers[i]===item(s,i).key,time:s.times[i]||0})});let recent=all.slice(-30),previous=all.slice(-60,-30),rate=a=>a.length?Math.round(a.filter(v=>v.ok).length/a.length*100):0;return '<tr><th>'+name+'</th><td>'+all.length+'</td><td>'+(all.length?rate(all)+'%':'—')+'</td><td>'+(all.length?Math.round(all.reduce((n,v)=>n+v.time,0)/all.length)+'s':'—')+'</td><td>'+(previous.length?(rate(recent)-rate(previous))+' pts':'—')+'</td></tr>'}).join('');
  app.innerHTML='<h1>Your progress</h1><p>Completed sessions · most recent 100 retained. Improvement compares the latest 30 questions with the preceding 30.</p><div class="table"><table><thead><tr><th>Skill</th><th>Questions</th><th>Accuracy</th><th>Average active time</th><th>Improvement</th></tr></thead><tbody>'+rows+'</tbody></table></div><h2>Recent sessions</h2>'+data.history.slice(-10).reverse().map(s=>'<p>'+new Date(s.completed).toLocaleDateString()+' · '+(names[s.type]||'Simulation')+' · '+accuracy(s)+'%</p>').join('')+'<p>Review missed questions from each completed session to revisit geometry errors. Unanswered questions are counted as missed in accuracy.</p><button id="export">Export progress</button><label class="button">Import progress <input id="import" type="file" accept="application/json"></label><p id="status" role="status"></p>';
  document.querySelector('#export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({version:2,...data})],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='spatialpat-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  document.querySelector('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>5000000)throw Error();let v=JSON.parse(await f.text());if(v.version!==2||!Array.isArray(v.history)||v.history.length>100||!v.sessions)throw Error();
- let valid=s=>s&&Number.isInteger(s.type)&&s.type>=0&&s.type<=6&&Number.isInteger(s.level)&&s.level>=0&&s.level<=2&&Number.isInteger(s.total)&&s.total>=0&&s.total<=1000&&Number.isInteger(s.index)&&s.index>=0&&s.index<1000&&Number.isFinite(s.seed)&&Array.isArray(s.answers)&&s.answers.length<=1000&&s.answers.every(a=>a==null||Number.isInteger(a)&&a>=0&&a<4)&&Array.isArray(s.times)&&s.times.every(t=>Number.isFinite(t)&&t>=0)&&Array.isArray(s.flags)&&(!s.retry||s.retry.length<=1000&&s.retry.every(x=>Number.isInteger(x.type)&&x.type>=0&&x.type<6&&Number.isFinite(x.seed)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=2))&&Number.isFinite(s.end);
+ let valid=s=>s&&Number.isInteger(s.type)&&s.type>=0&&s.type<=6&&Number.isInteger(s.level)&&s.level>=0&&s.level<=2&&Number.isInteger(s.total)&&s.total>=0&&s.total<=1000&&Number.isInteger(s.index)&&s.index>=0&&s.index<1000&&Number.isFinite(s.seed)&&Array.isArray(s.answers)&&s.answers.length<=1000&&s.answers.every(a=>a==null||Number.isInteger(a)&&a>=0&&a<5)&&Array.isArray(s.times)&&s.times.every(t=>Number.isFinite(t)&&t>=0)&&Array.isArray(s.flags)&&(!s.retry||s.retry.length<=1000&&s.retry.every(x=>Number.isInteger(x.type)&&x.type>=0&&x.type<6&&Number.isFinite(x.seed)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=2))&&Number.isFinite(s.end);
  if(!v.history.every(valid)||!Object.entries(v.sessions).every(([k,s])=>[...routes,'simulation'].includes(k)&&valid(s)))throw Error();
  if(confirm('Replace local progress with this file?')){data={sessions:v.sessions,history:v.history};save();render()}}catch{document.querySelector('#status').textContent='Import failed. Choose a valid SpatialPAT export under 5 MB.'}};return
  }
@@ -182,11 +341,11 @@ function render(){
  if(!s){app.innerHTML=head+'<section class="panel"><p>'+(exam?'90 questions, 15 per section. Your timer continues while you are away. Simplified geometry families make this a practice simulation.':'Choose your session. Feedback appears after each answer.')+'</p><label>Difficulty <select id="level"><option value="0">Foundation</option><option value="1" selected>Standard</option><option value="2">Challenge</option></select></label>'+(!exam?'<label>Session length <select id="length"><option>10</option><option>20</option><option>30</option><option value="0">Continuous</option></select></label><label><input type="checkbox" id="timed"> Use a timer</label><label>Minutes <input id="minutes" type="number" min="1" max="180" value="10"></label>':'')+'<p>Difficulty adjusts aperture complexity, angle separation, and paper folds. Other sections use mixed questions.</p><button id="start">Start '+(exam?'simulation':'practice')+'</button></section>';document.querySelector('#start').onclick=()=>{let minutes=document.querySelector('#minutes');if(minutes&&!minutes.checkValidity()){minutes.reportValidity();return}start(type)};return}
  if(s.end&&Date.now()>=s.end&&!s.done){finish(s);return}
  let total=count(s);
- if(s.done){let missed=[];for(let i=0;i<total;i++)if(s.answers[i]!==item(s,i).key)missed.push(s.retry?.[i]||{type:exam?Math.floor(i/15):type,seed:(s.seed+Math.imul(i+1,2654435761))>>>0,level:s.level});
+ if(s.done){let missed=[];for(let i=0;i<total;i++)if(s.answers[i]!==item(s,i).key)missed.push(s.retry?.[i]||{type:exam?Math.floor(i/15):type,seed:(s.seed+Math.imul(i+1,2654435761))>>>0,level:s.level,generator:s.generator??2});
  app.innerHTML=head+'<h2>'+accuracy(s)+'% accuracy</h2><p>'+total+' questions · '+missed.length+' missed or unanswered</p><button id="new">New session</button>'+(missed.length?'<button id="retry">Retry missed questions</button>':'')+'<h2>Review your answers</h2>'+Array.from({length:total},(_,i)=>{let q=item(s,i);return '<details><summary>Question '+(i+1)+' · '+(s.answers[i]===q.key?'Correct':s.answers[i]==null?'Unanswered':'Incorrect')+'</summary><p>'+q.prompt+'</p>'+q.diagram+'<p>Your answer '+(s.answers[i]==null?'—':String.fromCharCode(65+s.answers[i]))+' · Correct '+String.fromCharCode(65+q.key)+'</p>'+q.choices[q.key]+steps(q)+'</details>'}).join('');document.querySelector('#new').onclick=()=>{delete data.sessions[r];save();render()};if(missed.length)document.querySelector('#retry').onclick=()=>start(type,missed);return}
  if(review){app.innerHTML=head+'<h2>Review before submitting</h2><p>'+Array.from({length:total},(_,i)=>s.answers[i]).filter(a=>a==null).length+' unanswered · '+s.flags.filter(Boolean).length+' flagged</p>'+navigatorHtml(s)+'<button id="return">Return to question</button><button id="submit">Submit session</button>';bindNavigator(s);document.querySelector('#return').onclick=()=>{review=false;render()};document.querySelector('#submit').onclick=()=>finish(s);return}
  let q=item(s,s.index),picked=s.answers[s.index],locked=!exam&&picked!=null;
- app.innerHTML=head+'<div class="toolbar"><span>Question '+(s.index+1)+(s.total?' / '+s.total:'')+' · '+(exam?names[Math.floor(s.index/15)]:['Foundation','Standard','Challenge'][s.level])+'</span><b class="clock"></b></div><section class="panel"><h2>'+q.prompt+'</h2>'+q.diagram+'</section>'+(q.note?'<p class="note">'+q.note+'</p>':'')+'<div class="choices">'+q.choices.map((v,i)=>'<button data-choice="'+i+'" aria-pressed="'+(picked===i)+'" '+(locked?'disabled':'')+'><strong>'+String.fromCharCode(65+i)+'</strong> '+v+'</button>').join('')+'</div>'+(locked?'<div role="status">'+(picked===q.key?'Correct.':'Correct answer is '+String.fromCharCode(65+q.key)+'.')+'</div>'+steps(q):'')+'<div class="toolbar"><button id="previous" '+(!s.index?'disabled':'')+'>Previous</button><button id="flag" aria-pressed="'+!!s.flags[s.index]+'">'+(s.flags[s.index]?'Unflag':'Flag for review')+'</button><button id="next" '+(!exam&&!locked?'disabled':'')+'>Next</button><button id="review">Review & finish</button></div><details><summary>Question navigator</summary>'+navigatorHtml(s)+'</details><p class="note">Keyboard · A–D choose · N next · P previous · F flag</p><small>Question seed '+((s.seed+Math.imul(s.index+1,2654435761))>>>0)+'</small>';
+ app.innerHTML=head+'<div class="toolbar"><span>Question '+(s.index+1)+(s.total?' / '+s.total:'')+' · '+(exam?names[Math.floor(s.index/15)]:['Foundation','Standard','Challenge'][s.level])+'</span><b class="clock"></b></div><section class="panel"><h2>'+q.prompt+'</h2>'+q.diagram+'</section>'+(q.note?'<p class="note">'+q.note+'</p>':'')+'<div class="choices">'+q.choices.map((v,i)=>'<button data-choice="'+i+'" aria-pressed="'+(picked===i)+'" '+(locked?'disabled':'')+'><strong>'+String.fromCharCode(65+i)+'</strong> '+v+'</button>').join('')+'</div>'+(locked?'<div role="status">'+(picked===q.key?'Correct.':'Correct answer is '+String.fromCharCode(65+q.key)+'.')+'</div>'+steps(q):'')+'<div class="toolbar"><button id="previous" '+(!s.index?'disabled':'')+'>Previous</button><button id="flag" aria-pressed="'+!!s.flags[s.index]+'">'+(s.flags[s.index]?'Unflag':'Flag for review')+'</button><button id="next" '+(!exam&&!locked?'disabled':'')+'>Next</button><button id="review">Review & finish</button></div><details><summary>Question navigator</summary>'+navigatorHtml(s)+'</details><p class="note">Keyboard · A–E choose · N next · P previous · F flag</p><small>Question seed '+((s.seed+Math.imul(s.index+1,2654435761))>>>0)+'</small>';
  app.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{account();if(s.end&&Date.now()>=s.end){finish(s);return}s.answers[s.index]=Number(b.dataset.choice);save();render()});
  document.querySelector('#previous').onclick=()=>{account();s.index--;save();render()};
  document.querySelector('#next').onclick=()=>{account();if(s.total&&s.index===s.total-1)review=true;else s.index++;save();render()};
@@ -196,11 +355,38 @@ function render(){
 function navigatorHtml(s){return '<div class="navigator">'+Array.from({length:count(s)},(_,i)=>'<button data-jump="'+i+'" aria-label="Question '+(i+1)+(s.flags[i]?', flagged':'')+(s.answers[i]==null?', unanswered':', answered')+'" class="'+(s.answers[i]!=null?'answered':'')+'">'+(i+1)+(s.flags[i]?' ⚑':'')+'</button>').join('')+'</div>'}
 function bindNavigator(s){app.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{account();s.index=Number(b.dataset.jump);review=false;save();render()})}
 function clock(){let s=active();if(!s||s.done||!s.end)return;let seconds=Math.ceil((s.end-Date.now())/1000);if(seconds<=0){finish(s);return}let el=document.querySelector('.clock');if(el)el.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
-window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;let k=e.key.toLowerCase(),target='abcd'.includes(k)&&k.length===1?app.querySelector('[data-choice="'+'abcd'.indexOf(k)+'"]'):app.querySelector(({n:'#next',p:'#previous',f:'#flag'})[k]||'.none');if(target&&!target.disabled){e.preventDefault();target.click()}});
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY/.test(e.target.tagName))return;let k=e.key.toLowerCase(),target='abcde'.includes(k)&&k.length===1?app.querySelector('[data-choice="'+'abcde'.indexOf(k)+'"]'):app.querySelector(({n:'#next',p:'#previous',f:'#flag'})[k]||'.none');if(target&&!target.disabled){e.preventDefault();target.click()}});
 document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){account();save()}});
 window.addEventListener('hashchange',()=>{review=false;render();scrollTo(0,0)});
 window.addEventListener('pagehide',()=>{account();save()});
-document.addEventListener('visibilitychange',()=>{account();save()});
+document.addEventListener('visibilitychange',()=>{entered=Date.now();save()});
+window.addEventListener('storage',event=>{
+ if(event.key===storageKey){try{const value=JSON.parse(event.newValue);if(value?.sessions&&Array.isArray(value.history)){data=value;render()}}catch{}}
+});
+let animationTimer;
+document.addEventListener('input',event=>{
+ const el=event.target,container=el.closest('.interactive');
+ if(!container)return;
+ if(el.classList.contains('rotation'))container.querySelector('.visual').innerHTML=drawSolid(JSON.parse(decodeURIComponent(container.dataset.model)),Number(el.value));
+ if(el.classList.contains('fold-control'))container.style.setProperty('--fold',el.value+'deg');
+ if(el.classList.contains('turn-control'))container.style.setProperty('--turn',el.value+'deg');
+ if(el.classList.contains('step-control'))container.querySelectorAll('.frame').forEach((frame,i)=>frame.hidden=i!==Number(el.value));
+});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.play-fold,.play-steps');
+ if(!button)return;
+ clearInterval(animationTimer);
+ const container=button.closest('.interactive'),slider=container.querySelector(button.classList.contains('play-fold')?'.fold-control':'.step-control');
+ slider.value=0;
+ slider.dispatchEvent(new Event('input',{bubbles:true}));
+ const step=button.classList.contains('play-fold')?2:1;
+ animationTimer=setInterval(()=>{
+ if(!container.isConnected||Number(slider.value)>=Number(slider.max)){clearInterval(animationTimer);return}
+ slider.value=Number(slider.value)+step;
+ slider.dispatchEvent(new Event('input',{bubbles:true}));
+ },step===2?35:900);
+});
+
 setInterval(()=>{clock();let el=document.querySelector('#storage-warning');if(el)el.textContent=warning},500);
 render();
 
