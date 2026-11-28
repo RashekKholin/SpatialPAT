@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SpatialPAT · Practice studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#172f31;font:17px/1.5 "Segoe UI",system-ui,sans-serif}header,main,footer{max-width:1060px;margin:auto;padding:24px}header{border-bottom:1px solid #bcbfb5;display:flex;justify-content:space-between}a{color:#19594f}header a{text-decoration:none;font-weight:750}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1}h1{font-size:clamp(38px,6vw,64px);margin:32px 0 15px}h2{font-size:30px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:15px}.card,.panel{background:#fffef8;border:1px solid #bec6bd;border-radius:12px;padding:20px}.card{text-decoration:none;color:inherit}.card:hover,button:hover{border-color:#176554;background:#edf3e9}.card strong{display:block;font-size:21px}.card svg{height:88px}.banner{background:#173f3b;color:white;padding:24px;border-radius:12px;margin:24px 0}.banner a{color:#e4ffba}svg{width:100%;height:160px;display:block}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0}button{font:inherit;background:white;color:inherit;border:1px solid #84958a;border-radius:8px;padding:10px 16px;cursor:pointer;margin:3px}.choices button{margin:0}.choices svg{height:94px}button[aria-pressed=true]{background:#d7ecd3;border:2px solid #1b6752}button:disabled{cursor:default}footer{border-top:1px solid #bec6bd;font-size:14px;margin-top:35px}small{color:#425b54}.clock{font-variant-numeric:tabular-nums}summary{cursor:pointer}
-</style><header><a href="#">◈ SpatialPAT</a><a href="#about">About & privacy</a></header><main id="app"></main><footer>Independent DAT® practice · Free to use · <a href="#about">About & privacy</a></footer>
+label{display:inline-block;margin:10px}select,input{font:inherit;padding:8px;max-width:160px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #bc6c25;outline-offset:3px}.panel svg{height:260px}.choices svg{height:160px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0}.folds,.steps{display:flex;flex-wrap:wrap;gap:10px}.folds figure,.steps figure{flex:1;min-width:140px;margin:0;text-align:center}.steps svg{height:200px}.navigator{display:flex;flex-wrap:wrap}.navigator button{min-width:45px}.answered{background:#d5e7d6}details{padding:12px;border-bottom:1px solid #bec6bd}.note,figcaption{font-size:14px;color:#496157}.table{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #bec6bd}.eyebrow{letter-spacing:.15em;font-size:12px}header{gap:20px;flex-wrap:wrap}.choices button:disabled{opacity:1}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:520px){header,main,footer{padding:16px}.panel svg{height:210px}.choices svg{height:110px}h2{font-size:24px}.folds figure{min-width:100px}input[type=file]{max-width:100%}}@media(prefers-reduced-motion:no-preference){.explanation[open] .steps{animation:appear .3s ease}@keyframes appear{from{opacity:0}to{opacity:1}}}</style><header><a href="#">◈ SpatialPAT</a><nav><a href="#progress">Progress</a> · <a href="#about">About & privacy</a></nav></header><p id="storage-warning" role="status"></p><main id="app"></main><footer>Independent DAT® practice · Free to use · <a href="#about">About & privacy</a></footer>
 <script>
 'use strict';
 const names=['Keyholes','Top–Front–End','Angle Ranking','Hole Punching','Cube Counting','Pattern Folding'];
@@ -48,20 +48,160 @@ function question(type,seed){
  }
  let choices=shuffle([answer,...others]);return {prompt,diagram,choices,key:choices.indexOf(answer),why}
 }
-const app=document.querySelector('#app'),key='spatialpat.v1';let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
-function start(type,timed){let exam=type===6;saved[location.hash]={type,index:0,seed:Math.floor(Math.random()*4294967296),answers:[],end:timed?Date.now()+(exam?3600:400)*1000:0,done:false};save();render()}
-function render(){let route=location.hash.slice(1),type=routes.indexOf(route);if(route==='simulation')type=6;
- if(route==='about'){app.innerHTML='<h1>About SpatialPAT</h1><p>Free, independent practice for the perceptual ability section of the Dental Admission Test. DAT® is a trademark of the American Dental Association. SpatialPAT is unaffiliated with the ADA.</p><p>All puzzles and illustrations are generated from original geometry. Scores measure performance on these exercises. They do not predict an official DAT score.</p><h2>Privacy</h2><p>Practice history and active test timers are stored in this browser. SpatialPAT uses no accounts, advertising, analytics, or third-party scripts. The hosting provider may process ordinary request data such as IP addresses when serving the page.</p><button id="clear">Clear saved sessions</button> <span id="status" role="status"></span><p>Report a content or accessibility issue through the <a href="https://github.com/RashekKholin/SpatialPAT/issues">project repository</a>.</p>';document.querySelector('#clear').onclick=()=>{if(confirm('Delete every saved drill and simulation on this device?')){saved={};save();document.querySelector('#status').textContent='Sessions cleared.'}};return}
- if(type<0){app.innerHTML='<h1>Perceptual ability studio</h1><p>Choose a skill to practice, or put all six together under exam timing.</p><div class="grid">'+names.map((n,i)=>'<a class="card" href="#'+routes[i]+'">'+question(i,5102).diagram.split('</svg>')[0]+'</svg><strong>'+n+'</strong>'+descriptions[i]+'</a>').join('')+'</div><div class="banner"><h2>PAT simulation</h2><p>90 questions · 60 minutes · Six sections</p><a href="#simulation">Open simulation →</a></div>';return}
- let s=saved[location.hash],exam=type===6,total=exam?90:10,title=exam?'PAT simulation':names[type];let head='<a href="#">← Practice studio</a><h1>'+title+'</h1>';
- if(!s){app.innerHTML=head+'<p>'+(exam?'Answer 15 questions per section. Review answers after submission. The timer continues if you leave.':'Practice 10 questions with feedback after each answer.')+'</p><button id="begin">'+(exam?'Start 60-minute simulation':'Start untimed practice')+'</button>'+(!exam?'<button id="timed">Start timed · 6 min 40 sec</button>':'');document.querySelector('#begin').onclick=()=>start(type,exam);if(!exam)document.querySelector('#timed').onclick=()=>start(type,true);return}
- const item=i=>question(exam?Math.floor(i/15):type,(s.seed+Math.imul(i+1,2654435761))>>>0);
- if(s.end&&Date.now()>=s.end&&!s.done){s.done=true;save()}
- if(s.done){let items=Array.from({length:total},(_,i)=>item(i)),correct=(q,i)=>q.key===s.answers[i];app.innerHTML=head+'<h2>'+items.filter(correct).length+' / '+total+' correct</h2>'+(exam?names.map((n,k)=>'<p>'+n+' · '+items.slice(k*15,k*15+15).filter((q,j)=>correct(q,k*15+j)).length+'/15</p>').join(''):'')+'<button id="again">New session</button><h2>Answer review</h2>'+items.map((q,i)=>'<details><summary>Question '+(i+1)+' · '+(correct(q,i)?'Correct':s.answers[i]==null?'Unanswered':'Incorrect')+'</summary><p>'+q.prompt+'</p>'+q.diagram+'<p>Your choice: '+(s.answers[i]==null?'—':String.fromCharCode(65+s.answers[i]))+' · Correct: '+String.fromCharCode(65+q.key)+'</p>'+q.choices[q.key]+'<p>'+q.why+'</p></details>').join('');document.querySelector('#again').onclick=()=>{delete saved[location.hash];save();render()};return}
- let i=s.index,q=item(i),picked=s.answers[i],locked=!exam&&picked!=null;app.innerHTML=head+'<p>'+ (exam?names[Math.floor(i/15)]+' · ':'')+'Question '+(i+1)+' of '+total+' <b class="clock"></b></p><section class="panel"><h2>'+q.prompt+'</h2>'+q.diagram+'</section><div class="choices">'+q.choices.map((v,j)=>'<button aria-label="Option '+String.fromCharCode(65+j)+(v.includes('<svg')?'':', '+v)+'" aria-pressed="'+(picked===j)+'" data-choice="'+j+'" '+(locked?'disabled':'')+'>'+String.fromCharCode(65+j)+' · '+v+'</button>').join('')+'</div>'+(locked?'<p role="status"><b>'+(picked===q.key?'Correct.':'Correct answer: '+String.fromCharCode(65+q.key)+'.')+'</b> '+q.why+'</p>':'')+(exam&&i?'<button id="back">Previous</button>':'')+'<button id="next" '+(!exam&&!locked?'disabled':'')+'>'+(i===total-1?'Finish session':'Next question')+'</button>';
- app.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{if(!s.end||Date.now()<s.end)s.answers[i]=Number(b.dataset.choice);save();render()});if(app.querySelector('#back'))app.querySelector('#back').onclick=()=>{s.index--;save();render()};app.querySelector('#next').onclick=()=>{if(i===total-1){if(exam&&!confirm('Submit the simulation, including any unanswered questions?'))return;s.done=true}else s.index++;save();render()};clock()
+
+
+const originalQuestion=question;
+function enhanced(type,seed,level=1){
+ let q=originalQuestion(type,seed);
+ let state=seed>>>0;
+ const rand=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n)};
+ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+ let correct,wrong,steps=[];
+ if(type===0){
+ const heights=Array.from({length:3+level},()=>1+rand(3+level));
+ const outline=arr=>svg(poly([[10,95],[10,95-arr[0]*12],...arr.flatMap((v,i)=>[[10+(i+1)*22,95-v*12],...(i<arr.length-1?[[10+(i+1)*22,95-arr[i+1]*12]]:[])]),[10+arr.length*22,95]],'#b7d0c1'));
+ const depth=12+rand(18),pts=[[10,95],[10,95-heights[0]*12],...heights.flatMap((v,i)=>[[10+(i+1)*22,95-v*12],...(i<heights.length-1?[[10+(i+1)*22,95-heights[i+1]*12]]:[])]),[10+heights.length*22,95]];
+ let side='';for(let i=0;i<pts.length-1;i++){let a=pts[i],b=pts[i+1];side+=poly([a,b,[b[0]+depth,b[1]-depth/2],[a[0]+depth,a[1]-depth/2]],'#6b9485')}
+ q.diagram=svg(side+poly(pts,'#c4d9cc'),190,110);
+ q.prompt='Which aperture matches the pale front face? Keep its bottom edge horizontal.';
+ correct=outline(heights);wrong=[0,1,2].map(i=>outline(heights.map((v,j)=>j===i?v+1:v)));
+ q.why='Project straight toward the pale face. Depth disappears, leaving these heights from left to right: '+heights.join(', ')+'.';
+ steps=[q.diagram,correct];q.note='Aperture skill drill with a specified viewing direction. Full exam apertures can require choosing the direction.';
+ }else if(type===1){
+ const heights=shuffle([1,2,3,4]),depths=shuffle([1,2,3,4]);
+ const side=Array.from({length:4},(_,d)=>Math.max(...heights.filter((v,i)=>depths[i]>d)));
+ function elevation(values,title,hidden){
+ return svg(values.map((v,i)=>rect(25+i*25,87-v*17,25,v*17,'#d6e4d5')).join('')+(hidden?values.map((v,i)=>heights.filter((n,k)=>depths[k]>i&&n<v).map(n=>'<path d="M '+(25+i*25)+' '+(87-n*17)+' h 25" stroke="#254a43" stroke-dasharray="3 3"/>').join('')).join(''):'')+label(75,105,title),160,115)}
+ function top(values){return svg(values.map((v,i)=>rect(25+i*25,90-v*17,25,v*17,'#d6e4d5')).join(''),160,110)}
+ const matches=values=>side.every((v,d)=>Math.max(...heights.filter((n,i)=>values[i]>d))===v);
+ let bad=[];for(let i=0;i<4;i++)for(let d=1;d<=4;d++){let values=depths.slice();values[i]=d;if(!matches(values))bad.push(values)}
+ q.diagram='<div class="grid">'+elevation(heights,'Front')+elevation(side,'Right end',true)+'</div><p class="note">Four rectangular bars share the front baseline. Dashed lines show obscured height changes. End view reads front to back.</p>';
+ q.prompt='Which top view agrees with the front and right-end elevations? The front edge is at the bottom.';
+ correct=top(depths);wrong=shuffle([...new Map(bad.map(v=>[v.join(','),v])).values()]).slice(0,3).map(top);
+ q.why='Front heights are '+heights.join(', ')+'. At successive depths, the tallest remaining bars must produce end heights '+side.join(', ')+'. Eliminate any plan that changes those heights.';
+ steps=[elevation(heights,'Front'),top(depths),elevation(side,'Right end',true)];q.note='These orthographic exercises use rectangular bar solids.';
+ }else if(type===2){
+ const gap=[9,5,2][level],base=25+rand(85),angles=shuffle([base,base+gap,base+2*gap,base+3*gap]);
+ const draw=aligned=>svg(angles.map((v,i)=>{let t=aligned?0:rand(300),r=t*Math.PI/180,s=(t-v)*Math.PI/180,x=45+i*85,y=53;return '<path d="M '+(x+34*Math.cos(r))+' '+(y+34*Math.sin(r))+' L '+x+' '+y+' L '+(x+34*Math.cos(s))+' '+(y+34*Math.sin(s))+'" stroke="#254a43" fill="none" stroke-width="2"/>'+label(x,100,(i+1)+(aligned?' · '+v+'°':''))}).join(''),350,110);
+ q.diagram=draw(false);correct=[0,1,2,3].sort((a,b)=>angles[a]-angles[b]).map(i=>i+1).join(' → ');
+ wrong=[0,1,2].map(i=>{let a=correct.split(' → ');[a[i],a[i+1]]=[a[i+1],a[i]];return a.join(' → ')});
+ q.why='Align one ray of each angle, then compare the opening. Adjacent sizes differ by '+gap+' degrees.';steps=[draw(true)];
+ }else if(type===3){
+ const folds=level===0?['vertical']:level===1?['vertical','horizontal']:['vertical','horizontal','diagonal'];
+ const fold=(p,f)=>f==='vertical'&&p[0]>3?[6-p[0],p[1]]:f==='horizontal'&&p[1]>3?[p[0],6-p[1]]:f==='diagonal'&&p[0]>p[1]?[p[1],p[0]]:p;
+ const originals=Array.from({length:36},(_,i)=>[i%6+.5,Math.floor(i/6)+.5]);
+ const positions=originals.map(p=>folds.reduce(fold,p));
+ const unique=[...new Map(positions.map(p=>[p.join(','),p])).values()];
+ const punch=unique[rand(unique.length)];
+ const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+ function paper(points,dots,crease){
+ let cells=[...new Map(points.map(p=>[p.join(','),p])).values()];
+ return svg(cells.map(p=>rect(30+(p[0]-.5)*12,8+(p[1]-.5)*12,12,12,'#e3ecdf')).join('')+(crease||'')+dots.map(p=>'<circle cx="'+(30+p[0]*12)+'" cy="'+(8+p[1]*12)+'" r="3" fill="#183e36"/>').join(''));
+ }
+ const result=p=>originals.filter((v,i)=>same(positions[i],p));
+ let stages=[paper(originals,[])],current=originals;
+ for(const f of folds){current=current.map(p=>fold(p,f));stages.push(paper(current,[]))}
+ q.diagram='<div class="folds">'+stages.map((v,i)=>'<figure>'+v+'<figcaption>'+(i===0?'Start':i+'. '+({vertical:'Right onto left',horizontal:'Bottom onto top',diagonal:'Fold across x = y'})[folds[i-1]])+'</figcaption></figure>').join('')+'</div>'+paper(positions,[punch]);
+ q.prompt='The last diagram shows the punch. Which pattern appears when the sheet is unfolded?';
+ correct=paper(originals,result(punch));wrong=shuffle(unique.filter(p=>!same(p,punch))).slice(0,3).map(p=>paper(originals,result(p)));
+ let selected=originals.filter((v,i)=>same(positions[i],punch));
+ for(let n=folds.length;n>=0;n--)steps.push(paper(originals.map(p=>folds.slice(0,n).reduce(fold,p)),selected.map(p=>folds.slice(0,n).reduce(fold,p))));
+ q.why='Reverse the folds in order. Each layer carrying the punch returns to its original position. There are '+selected.length+' holes.';
+ }else if(type===4){
+ const size=level===0?2:3,heights=Array.from({length:size},()=>Array.from({length:size},()=>1+rand(level+2))),target=1+rand(4);
+ let counts=Array(6).fill(0),parts=[],highlight=[];
+ const origin=(x,y,z)=>[85+(x-y)*23,85+(x+y)*12-z*20];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)for(let z=0;z<heights[y][x];z++){
+ let exposed=Number(z===heights[y][x]-1);
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if((heights[y+dy]?.[x+dx]||0)<=z)exposed++;
+ counts[exposed]++;
+ let [X,Y]=origin(x,y,z),top=[[X,Y],[X+23,Y+12],[X,Y+24],[X-23,Y+12]],left=[[X-23,Y+12],[X,Y+24],[X,Y+48],[X-23,Y+36]],right=[[X,Y+24],[X+23,Y+12],[X+23,Y+36],[X,Y+48]];
+ let faces=poly(left,'#b5ccbf')+poly(right,'#87ad9c')+poly(top,'#e0ebd8');
+ let bright=exposed===target?'#e9b657':'#d8e1d6';
+ parts.push({order:x+y+z/100,shape:faces});highlight.push({order:x+y+z/100,shape:poly(left,bright)+poly(right,bright)+poly(top,bright)});
+ }
+ const draw=a=>svg(a.sort((a,b)=>a.order-b.order).map(v=>v.shape).join(''),190,190);
+ const table='<table><caption>Column heights · back row first</caption>'+heights.slice().reverse().map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+ q.diagram=draw(parts)+'<details><summary>See column heights</summary>'+table+'</details>';
+ q.prompt='How many cubes have exactly '+target+' painted faces? Paint every exposed surface except the underside.';
+ correct=String(counts[target]);wrong=shuffle(Array.from({length:size*size*(level+2)+1},(_,i)=>i).filter(n=>n!==counts[target])).slice(0,3).map(String);
+ q.why='Count the uncovered top plus sides without a neighbor at the same height. '+counts[target]+' cubes have '+target+' painted faces. Highlighted visible cubes meet this condition. The table includes any obscured cubes.';
+ steps=[draw(highlight),table+'<p>'+counts.map((n,i)=>i+' painted faces: '+n+' cubes').join(' · ')+'</p>'];
+ }else if(type===5){
+ const marks=shuffle(['A','B','C','D','E','F']);
+ const coords=[[0,1],[1,1],[2,1],[3,1],[1,0],[1,2]],normals=[[-1,0,0],[0,0,1],[1,0,0],[0,0,-1],[0,1,0],[0,-1,0]];
+ const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const valid=t=>dot(normals[t[0]],normals[t[1]])===0&&dot(cross(normals[t[1]],normals[t[0]]),normals[t[2]])===1;
+ let triples=[];for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)if(new Set([a,b,c]).size===3)triples.push([a,b,c]);
+ const cube=t=>svg(poly([[80,12],[126,36],[80,60],[34,36]],'#e2ecda')+poly([[34,36],[80,60],[80,102],[34,78]],'#b8d2c2')+poly([[80,60],[126,36],[126,78],[80,102]],'#86ad9d')+label(80,40,marks[t[0]])+label(57,73,marks[t[1]])+label(103,73,marks[t[2]]),160,114);
+ q.diagram=svg(coords.map(([x,y],i)=>rect(23+x*27,9+y*27,27,27,'#d8e7d4')+label(36.5+x*27,27+y*27,marks[i])).join(''));
+ q.prompt='Which cube can be folded from this net?';
+ let chosen=shuffle(triples.filter(valid))[0];correct=cube(chosen);wrong=shuffle(triples.filter(t=>!valid(t))).slice(0,3).map(cube);
+ q.why='Opposite pairs are '+[[0,2],[1,3],[4,5]].map(p=>p.map(i=>marks[i]).join(' / ')).join(', ')+'. Three visible faces must meet at one corner in the same order as the net.';
+ steps=[q.diagram,correct];q.note='Marked cube nets build face adjacency and orientation. Other polyhedra and patterned faces are not yet included.';
+ }
+ if(correct){let choices=shuffle([correct,...wrong]);q.choices=choices;q.key=choices.indexOf(correct)}
+ q.steps=steps.length?steps:[q.diagram,q.choices[q.key]];
+ q.note=q.note||(type===1?'Orthographic bar solids. Hidden-edge line drawings are not yet included.':type===4?'The height table specifies columns obscured by the drawing.':'');
+ return q;
 }
-function clock(){let el=app.querySelector('.clock'),s=saved[location.hash];if(!el||!s?.end)return;let sec=Math.ceil((s.end-Date.now())/1000);if(sec<=0){s.done=true;save();render();return}el.textContent=' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
-onhashchange=()=>{render();scrollTo(0,0)};setInterval(clock,500);render();
+
+const app=document.querySelector('#app');
+const storageKey='spatialpat.v2';
+let data={sessions:{},history:[]},warning='';
+try{const value=JSON.parse(localStorage.getItem(storageKey));if(value&&value.sessions&&Array.isArray(value.history))data=value}catch{}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{warning='Browser storage is unavailable or full. Export your progress before closing.'}}
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let review=false,entered=Date.now();
+const route=()=>location.hash.slice(1);
+const active=()=>data.sessions[route()];
+const item=(s,i)=>{let ref=s.retry?.[i];return enhanced(ref?.type??(s.type===6?Math.floor(i/15):s.type),ref?.seed??((s.seed+Math.imul(i+1,2654435761))>>>0),ref?.level??s.level)};
+const count=s=>s.total||Math.max(s.index+1,s.answers.length,1);
+function account(){let s=active();if(s&&!s.done&&!review&&!document.hidden){s.times[s.index]=(s.times[s.index]||0)+(Date.now()-entered)/1000}entered=Date.now()}
+function finish(s){account();s.done=true;s.completed=Date.now();data.history.push(structuredClone(s));data.history=data.history.slice(-100);save();review=false;render()}
+function start(type,retry){
+ data.sessions[route()]={type,level:Number(document.querySelector('#level')?.value||1),total:retry?retry.length:type===6?90:Number(document.querySelector('#length').value),seed:Math.floor(Math.random()*4294967296),index:0,answers:[],flags:[],times:[],end:type===6?Date.now()+3600000:document.querySelector('#timed')?.checked?Date.now()+Number(document.querySelector('#minutes').value)*60000:0,done:false,retry};
+ save();review=false;render();
+}
+function steps(q){return '<details class="explanation"><summary>Visual explanation</summary><p>'+q.why+'</p><div class="steps">'+q.steps.map((v,i)=>'<figure>'+v+'<figcaption>Step '+(i+1)+'</figcaption></figure>').join('')+'</div></details>'}
+function accuracy(s){let n=count(s),good=0;for(let i=0;i<n;i++)if(s.answers[i]===item(s,i).key)good++;return Math.round(good/n*100)}
+function render(){
+ entered=Date.now();let r=route(),type=routes.indexOf(r);if(r==='simulation')type=6;
+ if(r==='about'){app.innerHTML='<h1>About & privacy</h1><p>SpatialPAT is a free independent learning project. DAT® is a trademark of the American Dental Association. This project is unaffiliated with and unendorsed by the ADA.</p><h2>Practice scope</h2><p>These original generated exercises cover six perceptual skills. The simulation uses 90 questions and a 60-minute timer. Several shape families are simplified. Results are practice accuracy, with no validated conversion to DAT scores.</p><h2>Privacy</h2><p>Sessions, answers, flags, timing, and recent history stay in browser local storage. Exported files contain that history. The application has no accounts, analytics, advertising, cookies, or external scripts. GitHub Pages logs visitor IP addresses for security. External links follow their destination privacy policies.</p><p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a></p><h2>Usage terms</h2><p>Use the site freely for personal study. Exercises are provided as available, may contain errors, and carry no promise of exam performance or uninterrupted availability. Applicable statutory rights remain in effect. Do not submit confidential examination items or copied commercial preparation content in reports.</p><h2>Content and accessibility reports</h2><p>Report an issue with the section, question seed, difficulty, and a description of the problem. Avoid posting personal information. Rights holders can identify the material and their claim through the repository.</p><p><a href="https://github.com/RashekKholin/SpatialPAT/issues">Report a problem</a></p><h2>Credits</h2><p>Question code and diagrams are original to this project. This version uses browser APIs and system fonts, with no bundled third-party libraries or assets. Official question illustrations are not reproduced.</p><button id="clear">Clear local progress</button><p id="status" role="status"></p>';document.querySelector('#clear').onclick=()=>{if(confirm('Clear saved sessions and history on this device?')){data={sessions:{},history:[]};localStorage.removeItem('spatialpat.v1');save();document.querySelector('#status').textContent='Local progress cleared.'}};return}
+ if(r==='progress'){
+ let rows=names.map((name,t)=>{let all=[];data.history.forEach(s=>{for(let i=0;i<count(s);i++)if((s.retry?.[i]?.type??(s.type===6?Math.floor(i/15):s.type))===t)all.push({ok:s.answers[i]===item(s,i).key,time:s.times[i]||0})});let recent=all.slice(-30),previous=all.slice(-60,-30),rate=a=>a.length?Math.round(a.filter(v=>v.ok).length/a.length*100):0;return '<tr><th>'+name+'</th><td>'+all.length+'</td><td>'+(all.length?rate(all)+'%':'—')+'</td><td>'+(all.length?Math.round(all.reduce((n,v)=>n+v.time,0)/all.length)+'s':'—')+'</td><td>'+(previous.length?(rate(recent)-rate(previous))+' pts':'—')+'</td></tr>'}).join('');
+ app.innerHTML='<h1>Your progress</h1><p>Completed sessions · most recent 100 retained. Improvement compares the latest 30 questions with the preceding 30.</p><div class="table"><table><thead><tr><th>Skill</th><th>Questions</th><th>Accuracy</th><th>Average active time</th><th>Improvement</th></tr></thead><tbody>'+rows+'</tbody></table></div><h2>Recent sessions</h2>'+data.history.slice(-10).reverse().map(s=>'<p>'+new Date(s.completed).toLocaleDateString()+' · '+(names[s.type]||'Simulation')+' · '+accuracy(s)+'%</p>').join('')+'<p>Review missed questions from each completed session to revisit geometry errors. Unanswered questions are counted as missed in accuracy.</p><button id="export">Export progress</button><label class="button">Import progress <input id="import" type="file" accept="application/json"></label><p id="status" role="status"></p>';
+ document.querySelector('#export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({version:2,...data})],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='spatialpat-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ document.querySelector('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>5000000)throw Error();let v=JSON.parse(await f.text());if(v.version!==2||!Array.isArray(v.history)||v.history.length>100||!v.sessions)throw Error();
+ let valid=s=>s&&Number.isInteger(s.type)&&s.type>=0&&s.type<=6&&Number.isInteger(s.level)&&s.level>=0&&s.level<=2&&Number.isInteger(s.total)&&s.total>=0&&s.total<=1000&&Number.isInteger(s.index)&&s.index>=0&&s.index<1000&&Number.isFinite(s.seed)&&Array.isArray(s.answers)&&s.answers.length<=1000&&s.answers.every(a=>a==null||Number.isInteger(a)&&a>=0&&a<4)&&Array.isArray(s.times)&&s.times.every(t=>Number.isFinite(t)&&t>=0)&&Array.isArray(s.flags)&&(!s.retry||s.retry.length<=1000&&s.retry.every(x=>Number.isInteger(x.type)&&x.type>=0&&x.type<6&&Number.isFinite(x.seed)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=2))&&Number.isFinite(s.end);
+ if(!v.history.every(valid)||!Object.entries(v.sessions).every(([k,s])=>[...routes,'simulation'].includes(k)&&valid(s)))throw Error();
+ if(confirm('Replace local progress with this file?')){data={sessions:v.sessions,history:v.history};save();render()}}catch{document.querySelector('#status').textContent='Import failed. Choose a valid SpatialPAT export under 5 MB.'}};return
+ }
+ if(type<0){app.innerHTML='<p class="eyebrow">FREE DAT PRACTICE</p><h1>Build your spatial intuition.</h1><p>Practice one skill at a time. Understand each answer. Track your progress.</p><div class="grid">'+names.map((n,i)=>'<a class="card" href="#'+routes[i]+'">'+enhanced(i,5102).diagram.split('</svg>')[0]+'</svg><strong>'+n+'</strong>'+descriptions[i]+'</a>').join('')+'</div><div class="banner"><h2>Bring all six skills together.</h2><p>90 questions · 60 minutes · Review and flag questions</p><a href="#simulation">Start a PAT simulation →</a></div>';return}
+ let s=active(),exam=type===6,head='<a href="#">← Practice studio</a><h1>'+(names[type]||'PAT simulation')+'</h1>';
+ if(!s){app.innerHTML=head+'<section class="panel"><p>'+(exam?'90 questions, 15 per section. Your timer continues while you are away. Simplified geometry families make this a practice simulation.':'Choose your session. Feedback appears after each answer.')+'</p><label>Difficulty <select id="level"><option value="0">Foundation</option><option value="1" selected>Standard</option><option value="2">Challenge</option></select></label>'+(!exam?'<label>Session length <select id="length"><option>10</option><option>20</option><option>30</option><option value="0">Continuous</option></select></label><label><input type="checkbox" id="timed"> Use a timer</label><label>Minutes <input id="minutes" type="number" min="1" max="180" value="10"></label>':'')+'<p>Difficulty adjusts aperture complexity, angle separation, and paper folds. Other sections use mixed questions.</p><button id="start">Start '+(exam?'simulation':'practice')+'</button></section>';document.querySelector('#start').onclick=()=>{let minutes=document.querySelector('#minutes');if(minutes&&!minutes.checkValidity()){minutes.reportValidity();return}start(type)};return}
+ if(s.end&&Date.now()>=s.end&&!s.done){finish(s);return}
+ let total=count(s);
+ if(s.done){let missed=[];for(let i=0;i<total;i++)if(s.answers[i]!==item(s,i).key)missed.push(s.retry?.[i]||{type:exam?Math.floor(i/15):type,seed:(s.seed+Math.imul(i+1,2654435761))>>>0,level:s.level});
+ app.innerHTML=head+'<h2>'+accuracy(s)+'% accuracy</h2><p>'+total+' questions · '+missed.length+' missed or unanswered</p><button id="new">New session</button>'+(missed.length?'<button id="retry">Retry missed questions</button>':'')+'<h2>Review your answers</h2>'+Array.from({length:total},(_,i)=>{let q=item(s,i);return '<details><summary>Question '+(i+1)+' · '+(s.answers[i]===q.key?'Correct':s.answers[i]==null?'Unanswered':'Incorrect')+'</summary><p>'+q.prompt+'</p>'+q.diagram+'<p>Your answer '+(s.answers[i]==null?'—':String.fromCharCode(65+s.answers[i]))+' · Correct '+String.fromCharCode(65+q.key)+'</p>'+q.choices[q.key]+steps(q)+'</details>'}).join('');document.querySelector('#new').onclick=()=>{delete data.sessions[r];save();render()};if(missed.length)document.querySelector('#retry').onclick=()=>start(type,missed);return}
+ if(review){app.innerHTML=head+'<h2>Review before submitting</h2><p>'+Array.from({length:total},(_,i)=>s.answers[i]).filter(a=>a==null).length+' unanswered · '+s.flags.filter(Boolean).length+' flagged</p>'+navigatorHtml(s)+'<button id="return">Return to question</button><button id="submit">Submit session</button>';bindNavigator(s);document.querySelector('#return').onclick=()=>{review=false;render()};document.querySelector('#submit').onclick=()=>finish(s);return}
+ let q=item(s,s.index),picked=s.answers[s.index],locked=!exam&&picked!=null;
+ app.innerHTML=head+'<div class="toolbar"><span>Question '+(s.index+1)+(s.total?' / '+s.total:'')+' · '+(exam?names[Math.floor(s.index/15)]:['Foundation','Standard','Challenge'][s.level])+'</span><b class="clock"></b></div><section class="panel"><h2>'+q.prompt+'</h2>'+q.diagram+'</section>'+(q.note?'<p class="note">'+q.note+'</p>':'')+'<div class="choices">'+q.choices.map((v,i)=>'<button data-choice="'+i+'" aria-pressed="'+(picked===i)+'" '+(locked?'disabled':'')+'><strong>'+String.fromCharCode(65+i)+'</strong> '+v+'</button>').join('')+'</div>'+(locked?'<div role="status">'+(picked===q.key?'Correct.':'Correct answer is '+String.fromCharCode(65+q.key)+'.')+'</div>'+steps(q):'')+'<div class="toolbar"><button id="previous" '+(!s.index?'disabled':'')+'>Previous</button><button id="flag" aria-pressed="'+!!s.flags[s.index]+'">'+(s.flags[s.index]?'Unflag':'Flag for review')+'</button><button id="next" '+(!exam&&!locked?'disabled':'')+'>Next</button><button id="review">Review & finish</button></div><details><summary>Question navigator</summary>'+navigatorHtml(s)+'</details><p class="note">Keyboard · A–D choose · N next · P previous · F flag</p><small>Question seed '+((s.seed+Math.imul(s.index+1,2654435761))>>>0)+'</small>';
+ app.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{account();if(s.end&&Date.now()>=s.end){finish(s);return}s.answers[s.index]=Number(b.dataset.choice);save();render()});
+ document.querySelector('#previous').onclick=()=>{account();s.index--;save();render()};
+ document.querySelector('#next').onclick=()=>{account();if(s.total&&s.index===s.total-1)review=true;else s.index++;save();render()};
+ document.querySelector('#flag').onclick=()=>{account();s.flags[s.index]=!s.flags[s.index];save();render()};
+ document.querySelector('#review').onclick=()=>{account();review=true;render()};bindNavigator(s);clock();
+}
+function navigatorHtml(s){return '<div class="navigator">'+Array.from({length:count(s)},(_,i)=>'<button data-jump="'+i+'" aria-label="Question '+(i+1)+(s.flags[i]?', flagged':'')+(s.answers[i]==null?', unanswered':', answered')+'" class="'+(s.answers[i]!=null?'answered':'')+'">'+(i+1)+(s.flags[i]?' ⚑':'')+'</button>').join('')+'</div>'}
+function bindNavigator(s){app.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{account();s.index=Number(b.dataset.jump);review=false;save();render()})}
+function clock(){let s=active();if(!s||s.done||!s.end)return;let seconds=Math.ceil((s.end-Date.now())/1000);if(seconds<=0){finish(s);return}let el=document.querySelector('.clock');if(el)el.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;let k=e.key.toLowerCase(),target='abcd'.includes(k)&&k.length===1?app.querySelector('[data-choice="'+'abcd'.indexOf(k)+'"]'):app.querySelector(({n:'#next',p:'#previous',f:'#flag'})[k]||'.none');if(target&&!target.disabled){e.preventDefault();target.click()}});
+document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){account();save()}});
+window.addEventListener('hashchange',()=>{review=false;render();scrollTo(0,0)});
+window.addEventListener('pagehide',()=>{account();save()});
+document.addEventListener('visibilitychange',()=>{account();save()});
+setInterval(()=>{clock();let el=document.querySelector('#storage-warning');if(el)el.textContent=warning},500);
+render();
+
 </script></html>
