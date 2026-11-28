@@ -225,6 +225,20 @@ function drawSolid(cubes,angle=35) {
 function nextQuestion(type,seed,level=1) {
  const q=enhanced(type,seed,level);
  q.skill=['Aperture outline','Orthographic views','Angle discrimination','Fold reflections','Exposed faces','Face orientation'][type];
+ if(type===5){
+ // Keep legacy questions stable while correcting the visible corner orientation.
+ q.choices=q.choices.map(option=>{
+ const matches=[...option.matchAll(/(<text[^>]*>)([^<]+)(<\/text>)/g)];
+ if(matches.length!==3)return option;
+ let index=0;
+ return option.replace(/(<text[^>]*>)([^<]+)(<\/text>)/g,(all,open,value,close)=>{
+ const labels=[matches[0][2],matches[2][2],matches[1][2]];
+ return open+labels[index++]+close;
+ });
+ });
+ q.steps=[q.diagram,q.choices[q.key]];
+ return q;
+ }
  if(type!==0)return q;
  const rand=seeded(seed),size=level+2,cubes=[];
  // A connected base supports all raised columns.
