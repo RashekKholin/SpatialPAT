@@ -194,9 +194,9 @@ function drawSilhouette(cells) {
  const height=(Math.max(...cells.map(p=>p[1]))+1)*scale+40;
  return svg(cells.map(([x,y])=>'<rect x="'+(20+x*scale)+'" y="'+(20+y*scale)+'" width="23" height="23" fill="#d8e7db"/>').join('')+'<path d="'+segments.join(' ')+'" stroke="#254a43" stroke-width="2" fill="none"/>',width,height);
 }
-function drawSolid(cubes,angle=35) {
+function drawSolid(cubes,angle=35,elevation=32) {
  const filled=new Set(cubes.map(p=>p.join(',')));
- const yaw=angle*Math.PI/180,pitch=.55;
+ const yaw=angle*Math.PI/180,pitch=elevation*Math.PI/180;
  const rotate=([x,y,z])=>{
  const a=x*Math.cos(yaw)-y*Math.sin(yaw),b=x*Math.sin(yaw)+y*Math.cos(yaw);
  return [a,b*Math.sin(pitch)-z*Math.cos(pitch),b*Math.cos(pitch)+z*Math.sin(pitch)];
@@ -236,6 +236,12 @@ function nextQuestion(type,seed,level=1,generation=4) {
  return open+labels[index++]+close;
  });
  });
+ if(level===2){
+ const symbols=['●','▲','■','◆','✚','◎'];
+ const decorate=text=>text.replace(/(<text[^>]*>)([A-F])(<\/text>)/g,(all,open,mark,close)=>open+symbols[mark.charCodeAt(0)-65]+close);
+ q.diagram=decorate(q.diagram);q.choices=q.choices.map(decorate);
+ q.why=q.why.replace(/\b[A-F]\b/g,mark=>symbols[mark.charCodeAt(0)-65]);
+ }
  q.steps=[q.diagram,q.choices[q.key]];
  return q;
  }
@@ -277,7 +283,7 @@ function foldedNet(marks) {
  face(marks[4],'top')+face(marks[5],'bottom'))+'</div></div>';
 }
 function interactiveExplanation(q) {
- if(q.model)return '<div class="interactive solid-view" data-model="'+encodeURIComponent(JSON.stringify(q.model))+'"><div class="visual">'+drawSolid(q.model)+'</div><label>Rotate solid <input class="rotation" type="range" min="0" max="360" value="35"></label></div>';
+ if(q.model)return '<div class="interactive solid-view" data-model="'+encodeURIComponent(JSON.stringify(q.model))+'"><div class="visual">'+drawSolid(q.model)+'</div><label>Rotate solid <input class="rotation" type="range" min="0" max="360" value="35"></label><label>Viewing elevation <input class="elevation" type="range" min="0" max="90" value="32"></label><div class="steps">'+q.steps.map((frame,i)=>'<figure>'+frame+'<figcaption>'+['End','Front','Top'][i]+'</figcaption></figure>').join('')+'</div></div>';
  if(q.skill==='Face orientation'){
  const marks=[...q.diagram.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m=>m[1]);
  return '<div class="interactive fold-view">'+foldedNet(marks)+'<label>Fold net <input class="fold-control" type="range" min="0" max="90" value="0"></label><label>Rotate cube <input class="turn-control" type="range" min="-180" max="180" value="-25"></label><button class="play-fold">Play folding</button></div>';
@@ -386,7 +392,7 @@ let animationTimer;
 document.addEventListener('input',event=>{
  const el=event.target,container=el.closest('.interactive');
  if(!container)return;
- if(el.classList.contains('rotation'))container.querySelector('.visual').innerHTML=drawSolid(JSON.parse(decodeURIComponent(container.dataset.model)),Number(el.value));
+ if(el.classList.contains('rotation')||el.classList.contains('elevation'))container.querySelector('.visual').innerHTML=drawSolid(JSON.parse(decodeURIComponent(container.dataset.model)),Number(container.querySelector('.rotation').value),Number(container.querySelector('.elevation').value));
  if(el.classList.contains('fold-control'))container.style.setProperty('--fold',el.value+'deg');
  if(el.classList.contains('turn-control'))container.style.setProperty('--turn',el.value+'deg');
  if(el.classList.contains('step-control'))container.querySelectorAll('.frame').forEach((frame,i)=>frame.hidden=i!==Number(el.value));
