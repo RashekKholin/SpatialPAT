@@ -61,8 +61,8 @@ for(let type=0;type<6;type++) for(let level=0;level<3;level++) for(let seed=0;se
   const punch=circles(q.diagram).at(-1);
   let expected=[];
   for(let x=.5;x<6;x++)for(let y=.5;y<6;y++){
-   let a=Math.min(x,6-x),b=level?Math.min(y,6-y):y;
-   if(level===2&&a>b)[a,b]=[b,a];
+   let a=q.diagram.includes('fourth grid line')?Math.min(x,8-x):Math.min(x,6-x),b=Math.min(y,6-y);
+   if(q.diagram.includes('Fold across x = y')&&a>b)[a,b]=[b,a];
    if(a===punch[0]&&b===punch[1])expected.push([x,y]);
   }
   const signature=p=>p.map(v=>v.join(',')).sort().join(';');
@@ -70,7 +70,7 @@ for(let type=0;type<6;type++) for(let level=0;level<3;level++) for(let seed=0;se
   assert.equal(valid.filter(Boolean).length,1);assert.ok(valid[q.key]);
  }
  if(type===4) {
-  const rand=random(seed),size=level===0?2:3,occupied=new Set();
+  const rand=random(seed),size=3+Number(level===2),occupied=new Set();
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const height=1+rand(level+2);
    for(let z=0;z<height;z++)occupied.add([x,y,z].join(','));
