@@ -61,7 +61,7 @@ function question(type,seed){
 
 
 const originalQuestion=question;
-function enhanced(type,seed,level=1,advanced=false){
+function enhanced(type,seed,level=1,advanced=false,rigorous=false){
  let q=originalQuestion(type,seed);
  let state=seed>>>0;
  const rand=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n)};
@@ -78,8 +78,8 @@ function enhanced(type,seed,level=1,advanced=false){
  q.why='Project straight toward the pale face. Depth disappears, leaving these heights from left to right: '+heights.join(', ')+'.';
  steps=[q.diagram,correct];q.note='Aperture skill drill with a specified viewing direction. Full exam apertures can require choosing the direction.';
  }else if(type===1){
- const heights=shuffle([1,2,3,4]),depths=shuffle([1,2,3,4]);
- const side=Array.from({length:4},(_,d)=>Math.max(...heights.filter((v,i)=>depths[i]>d)));
+ const heights=shuffle(rigorous?[1,2,3,4,5]:[1,2,3,4]),depths=shuffle(rigorous?[1,2,3,4,5]:[1,2,3,4]);
+ const side=Array.from({length:depths.length},(_,d)=>Math.max(...heights.filter((v,i)=>depths[i]>d)));
  function elevation(values,title,hidden){
  return svg(values.map((v,i)=>rect(25+i*25,87-v*17,25,v*17,'#d6e4d5')).join('')+(hidden?values.map((v,i)=>heights.filter((n,k)=>depths[k]>i&&n<v).map(n=>'<path d="M '+(25+i*25)+' '+(87-n*17)+' h 25" stroke="#254a43" stroke-dasharray="3 3"/>').join('')).join(''):'')+label(75,105,title),160,115)}
  function top(values){return svg(values.map((v,i)=>rect(25+i*25,90-v*17,25,v*17,'#d6e4d5')).join(''),160,110)}
@@ -92,14 +92,14 @@ function enhanced(type,seed,level=1,advanced=false){
    if(level===2)bad.sort((a,b)=>a.filter((v,i)=>v!==depths[i]).length-b.filter((v,i)=>v!==depths[i]).length);
    if(level===2)bad=bad.slice(0,Math.max(3,Math.ceil(bad.length/2)));
  }
- q.diagram='<div class="grid">'+elevation(heights,'Front')+elevation(side,'Right end',true)+'</div><p class="note">Four rectangular bars share the front baseline. Dashed lines show obscured height changes. End view reads front to back.</p>';
+ q.diagram='<div class="grid">'+elevation(heights,'Front')+elevation(side,'Right end',true)+'</div><p class="note">The rectangular bars share the front baseline. Dashed lines show obscured height changes. End view reads front to back.</p>';
  q.prompt='Which top view agrees with the front and right-end elevations? The front edge is at the bottom.';
  correct=top(depths);wrong=shuffle([...new Map(bad.map(v=>[v.join(','),v])).values()]).slice(0,3).map(top);
  q.why='Front heights are '+heights.join(', ')+'. At successive depths, the tallest remaining bars must produce end heights '+side.join(', ')+'. Eliminate any plan that changes those heights.';
  steps=[elevation(heights,'Front'),top(depths),elevation(side,'Right end',true)];q.note='These orthographic exercises use rectangular bar solids.';
  }else if(type===2){
- const gap=[9,5,2][level],base=25+rand(85),angles=shuffle([base,base+gap,base+2*gap,base+3*gap]);
- const draw=aligned=>svg(angles.map((v,i)=>{let t=aligned?0:rand(300),r=t*Math.PI/180,s=(t-v)*Math.PI/180,x=45+i*85,y=53;return '<path d="M '+(x+34*Math.cos(r))+' '+(y+34*Math.sin(r))+' L '+x+' '+y+' L '+(x+34*Math.cos(s))+' '+(y+34*Math.sin(s))+'" stroke="#254a43" fill="none" stroke-width="2"/>'+label(x,100,(i+1)+(aligned?' · '+v+'°':''))}).join(''),350,110);
+ const gap=(rigorous?[5,3,2]:[9,5,2])[level],base=rigorous?15+rand(140):25+rand(85),angles=shuffle([base,base+gap,base+2*gap,base+3*gap]);
+ const draw=aligned=>svg(angles.map((v,i)=>{let t=aligned?0:rand(300),r=t*Math.PI/180,s=(t-v)*Math.PI/180,x=45+i*85,y=53,len=rigorous&&!aligned?23+rand(16):34;return '<path d="M '+(x+len*Math.cos(r))+' '+(y+len*Math.sin(r))+' L '+x+' '+y+' L '+(x+34*Math.cos(s))+' '+(y+34*Math.sin(s))+'" stroke="#254a43" fill="none" stroke-width="2"/>'+label(x,100,(i+1)+(aligned?' · '+v+'°':''))}).join(''),350,110);
  q.diagram=draw(false);correct=[0,1,2,3].sort((a,b)=>angles[a]-angles[b]).map(i=>i+1).join(' → ');
  wrong=[0,1,2].map(i=>{let a=correct.split(' → ');[a[i],a[i+1]]=[a[i+1],a[i]];return a.join(' → ')});
  if(advanced){
@@ -108,8 +108,9 @@ function enhanced(type,seed,level=1,advanced=false){
  }
  q.why='Align one ray of each angle, then compare the opening. Adjacent sizes differ by '+gap+' degrees.';steps=[draw(true)];
  }else if(type===3){
- const folds=level===0?['vertical']:level===1?['vertical','horizontal']:['vertical','horizontal','diagonal'];
- const fold=(p,f)=>f==='vertical'&&p[0]>3?[6-p[0],p[1]]:f==='horizontal'&&p[1]>3?[p[0],6-p[1]]:f==='diagonal'&&p[0]>p[1]?[p[1],p[0]]:p;
+ const offset=rigorous&&level>0&&rand(2)===1;
+ const folds=rigorous?(level===0?['horizontal','vertical']:level===1?(offset?['edge','horizontal']:['vertical','horizontal','diagonal']):(offset?['edge','horizontal','diagonal']:['horizontal','vertical','diagonal'])):level===0?['vertical']:level===1?['vertical','horizontal']:['vertical','horizontal','diagonal'];
+ const fold=(p,f)=>f==='edge'&&p[0]>4?[8-p[0],p[1]]:f==='vertical'&&p[0]>3?[6-p[0],p[1]]:f==='horizontal'&&p[1]>3?[p[0],6-p[1]]:f==='diagonal'&&p[0]>p[1]?[p[1],p[0]]:p;
  const originals=Array.from({length:36},(_,i)=>[i%6+.5,Math.floor(i/6)+.5]);
  const positions=originals.map(p=>folds.reduce(fold,p));
  const unique=[...new Map(positions.map(p=>[p.join(','),p])).values()];
@@ -122,7 +123,7 @@ function enhanced(type,seed,level=1,advanced=false){
  const result=p=>originals.filter((v,i)=>same(positions[i],p));
  let stages=[paper(originals,[])],current=originals;
  for(const f of folds){current=current.map(p=>fold(p,f));stages.push(paper(current,[]))}
- q.diagram='<div class="folds">'+stages.map((v,i)=>'<figure>'+v+'<figcaption>'+(i===0?'Start':i+'. '+({vertical:'Right onto left',horizontal:'Bottom onto top',diagonal:'Fold across x = y'})[folds[i-1]])+'</figcaption></figure>').join('')+'</div>'+paper(positions,[punch]);
+ q.diagram='<div class="folds">'+stages.map((v,i)=>'<figure>'+v+'<figcaption>'+(i===0?'Start':i+'. '+({edge:'Fold the right two columns left at the fourth grid line',vertical:'Right onto left',horizontal:'Bottom onto top',diagonal:'Fold across x = y'})[folds[i-1]])+'</figcaption></figure>').join('')+'</div>'+paper(positions,[punch]);
  q.prompt='The last diagram shows the punch. Which pattern appears when the sheet is unfolded?';
  correct=paper(originals,result(punch));wrong=shuffle(unique.filter(p=>!same(p,punch))).slice(0,3).map(p=>paper(originals,result(p)));
  if(advanced){
@@ -139,9 +140,9 @@ function enhanced(type,seed,level=1,advanced=false){
  for(let n=folds.length;n>=0;n--)steps.push(paper(originals.map(p=>folds.slice(0,n).reduce(fold,p)),selected.map(p=>folds.slice(0,n).reduce(fold,p))));
  q.why='Reverse the folds in order. Each layer carrying the punch returns to its original position. There are '+selected.length+' holes.';
  }else if(type===4){
- const size=level===0?2:3,heights=Array.from({length:size},()=>Array.from({length:size},()=>1+rand(level+2))),target=1+rand(4);
+ const size=rigorous?3+Number(level===2):level===0?2:3,heights=Array.from({length:size},()=>Array.from({length:size},()=>1+rand(level+2))),target=1+rand(4);
  let counts=Array(6).fill(0),parts=[],highlight=[];
- const origin=(x,y,z)=>[85+(x-y)*23,85+(x+y)*12-z*20];
+ const origin=(x,y,z)=>[85+(x-y)*23,85+(x+y)*12-z*(rigorous?24:20)];
  for(let y=0;y<size;y++)for(let x=0;x<size;x++)for(let z=0;z<heights[y][x];z++){
  let exposed=Number(z===heights[y][x]-1);
  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if((heights[y+dy]?.[x+dx]||0)<=z)exposed++;
@@ -151,7 +152,7 @@ function enhanced(type,seed,level=1,advanced=false){
  let bright=exposed===target?'#e9b657':'#d8e1d6';
  parts.push({order:x+y+z/100,shape:faces});highlight.push({order:x+y+z/100,shape:poly(left,bright)+poly(right,bright)+poly(top,bright)});
  }
- const draw=a=>svg(a.sort((a,b)=>a.order-b.order).map(v=>v.shape).join(''),190,190);
+ const draw=a=>svg(a.sort((a,b)=>a.order-b.order).map(v=>v.shape).join(''),190,rigorous?220:190);
  const table='<table><caption>Column heights · back row first</caption>'+heights.slice().reverse().map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
  q.diagram=draw(parts)+'<details><summary>See column heights</summary>'+table+'</details>';
  q.prompt='How many cubes have exactly '+target+' painted faces? Paint every exposed surface except the underside.';
@@ -164,7 +165,7 @@ function enhanced(type,seed,level=1,advanced=false){
  steps=[draw(highlight),table+'<p>'+counts.map((n,i)=>i+' painted faces: '+n+' cubes').join(' · ')+'</p>'];
  }else if(type===5){
  const marks=shuffle(['A','B','C','D','E','F']);
- const coords=[[0,1],[1,1],[2,1],[3,1],[1,0],[1,2]],normals=[[-1,0,0],[0,0,1],[1,0,0],[0,0,-1],[0,1,0],[0,-1,0]];
+ const coords=[[0,1],[1,1],[2,1],[3,1],[rigorous?rand(4):1,0],[rigorous?rand(4):1,2]],normals=[[-1,0,0],[0,0,1],[1,0,0],[0,0,-1],[0,1,0],[0,-1,0]];
  const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const valid=t=>dot(normals[t[0]],normals[t[1]])===0&&dot(cross(normals[t[1]],normals[t[0]]),normals[t[2]])===1;
  let triples=[];for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)if(new Set([a,b,c]).size===3)triples.push([a,b,c]);
@@ -254,13 +255,14 @@ function drawSolid(cubes,angle=35,elevation=32) {
  return svg(faces.sort((a,b)=>a.depth-b.depth).map(f=>poly(f.points.map(p=>[25+(p[0]-minX)*scale,20+(p[1]-minY)*scale]),f.color)).join(''),260,215);
 }
 
-function irregularAperture(q,seed,level){
- const rand=seeded(seed),width=4+level,depth=3+rand(2)+level;
+function irregularAperture(q,seed,level,rigorous=false){
+ const rand=seeded(seed),width=4+level+Number(rigorous),depth=3+rand(2)+level+Number(rigorous);
  const cells=[];
  // Overlapping runs leave a connected footprint with recessed edges.
  for(let y=0;y<depth;y++){
   const left=y===0?1:rand(2),right=width-(y===depth-1?1:rand(2));
   for(let x=left;x<right;x++){
+   if(rigorous&&x===2&&y===2)continue;
    const height=1+rand(2+level)+(x===1&&y===1?2:0);
    for(let z=0;z<height;z++)cells.push([x,y,z]);
   }
@@ -294,11 +296,11 @@ function irregularAperture(q,seed,level){
   q.evidence={kind:'projection',cubes:cells,options};q.note='The solid may be turned before it passes through the opening.';
   return q;
  }
- return irregularAperture(q,(seed+2654435761)>>>0,level);
+ return irregularAperture(q,(seed+2654435761)>>>0,level,rigorous);
 }
 
-function nextQuestion(type,seed,level=1,generation=6) {
- const q=enhanced(type,seed,level,generation>=6);
+function nextQuestion(type,seed,level=1,generation=7) {
+ const q=enhanced(type,seed,level,generation>=6,generation>=7);
  q.skill=['Aperture outline','Orthographic views','Angle discrimination','Fold reflections','Exposed faces','Face orientation'][type];
  if(type===5&&generation>=4){
  // Keep legacy questions stable while correcting the visible corner orientation.
@@ -321,7 +323,7 @@ function nextQuestion(type,seed,level=1,generation=6) {
  return q;
  }
  if(type!==0)return q;
- if(generation>=5)return irregularAperture(q,seed,level);
+ if(generation>=5)return irregularAperture(q,seed,level,generation>=7);
  const rand=seeded(seed),size=level+2,cubes=[];
  // A connected base supports all raised columns.
  for(let x=0;x<size;x++)for(let y=0;y<size;y++){
@@ -360,7 +362,7 @@ function foldedNet(marks) {
 }
 function interactiveExplanation(q) {
  if(q.model)return '<div class="interactive solid-view" data-model="'+encodeURIComponent(JSON.stringify(q.model))+'"><div class="visual">'+drawSolid(q.model)+'</div><label>Rotate solid <input class="rotation" type="range" min="0" max="360" value="35"></label><label>Viewing elevation <input class="elevation" type="range" min="0" max="90" value="32"></label><div class="steps">'+q.steps.map((frame,i)=>'<figure>'+frame+'<figcaption>'+['End','Front','Top'][i]+'</figcaption></figure>').join('')+'</div></div>';
- if(q.skill==='Face orientation'){
+ if(q.skill==='Face orientation'&&q.diagram.includes('points="50,9 ')&&q.diagram.includes('points="50,63 ')){
  const marks=[...q.diagram.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m=>m[1]);
  return '<div class="interactive fold-view">'+foldedNet(marks)+'<label>Fold net <input class="fold-control" type="range" min="0" max="90" value="0"></label><label>Rotate cube <input class="turn-control" type="range" min="-180" max="180" value="-25"></label><button class="play-fold">Play folding</button></div>';
  }
@@ -485,7 +487,7 @@ const count=s=>s.total||Math.max(s.index+1,s.answers.length,1);
 function account(){let s=active();if(s&&!s.done&&!s.pausedAt&&!review&&!document.hidden){s.times[s.index]=(s.times[s.index]||0)+(Date.now()-entered)/1000}entered=Date.now()}
 function finish(s){account();for(let i=0;i<count(s);i++)rememberMistake(s,i);s.done=true;s.completed=Date.now();data.history.push(structuredClone(s));data.history=data.history.slice(-100);save();review=false;render()}
 function start(type,retry){
- data.sessions[route()]={generator:6,type,adaptive:!!document.querySelector('#adaptive')?.checked,levels:[],level:Number(document.querySelector('#level')?.value||1),total:retry?retry.length:type===6?90:Number(document.querySelector('#length').value),seed:Math.floor(Math.random()*4294967296),index:0,answers:[],flags:[],times:[],end:type===6?Date.now()+3600000:document.querySelector('#timed')?.checked?Date.now()+Number(document.querySelector('#minutes').value)*60000:0,done:false,retry};
+ data.sessions[route()]={generator:7,type,adaptive:!!document.querySelector('#adaptive')?.checked,levels:[],level:Number(document.querySelector('#level')?.value||1),total:retry?retry.length:type===6?90:Number(document.querySelector('#length').value),seed:Math.floor(Math.random()*4294967296),index:0,answers:[],flags:[],times:[],end:type===6?Date.now()+3600000:document.querySelector('#timed')?.checked?Date.now()+Number(document.querySelector('#minutes').value)*60000:0,done:false,retry};
  data.preferences={level:data.sessions[route()].level,total:data.sessions[route()].total,adaptive:data.sessions[route()].adaptive};save();review=false;render();
 }
 function steps(q){return '<details class="explanation"><summary>Visual explanation</summary><p>'+q.why+'</p>'+interactiveExplanation(q)+'<h3>Compare the answer choices</h3>'+q.choices.map((choice,i)=>i===q.key?'':('<details><summary>Why choice '+String.fromCharCode(65+i)+' fails</summary><p>'+q.why+'</p><div class="grid"><figure>'+choice+'<figcaption>Choice '+String.fromCharCode(65+i)+'</figcaption></figure><figure>'+q.choices[q.key]+'<figcaption>Correct choice '+String.fromCharCode(65+q.key)+'</figcaption></figure></div></details>')).join('')+'</details>'}
@@ -498,9 +500,9 @@ function render(){
  app.innerHTML='<h1>Your progress</h1><p>Completed sessions · most recent 100 retained. Improvement compares the latest 30 questions with the preceding 30.</p><div class="table"><table><thead><tr><th>Skill</th><th>Questions</th><th>Accuracy</th><th>Average active time</th><th>Improvement</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+difficultySummary()+mistakeSummary()+'<h2>Recent sessions</h2>'+data.history.slice(-10).reverse().map(s=>'<p>'+new Date(s.completed).toLocaleDateString()+' · '+(names[s.type]||'Simulation')+' · '+accuracy(s)+'%</p>').join('')+'<p>Review missed questions from each completed session to revisit geometry errors. Unanswered questions are counted as missed in accuracy.</p><button id="export">Export progress</button><label class="button">Import progress <input id="import" type="file" accept="application/json"></label><p id="status" role="status"></p>';
  document.querySelector('#export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({version:2,...data})],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='spatialpat-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  document.querySelector('#import').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>5000000)throw Error();let v=JSON.parse(await f.text());if(v.version!==2||!Array.isArray(v.history)||v.history.length>100||!v.sessions)throw Error();
- let valid=s=>s&&[1,2,3,4,5,6].includes(s.generator??2)&&Number.isInteger(s.type)&&s.type>=0&&s.type<=6&&Number.isInteger(s.level)&&s.level>=0&&s.level<=2&&Number.isInteger(s.total)&&s.total>=0&&s.total<=1000&&Number.isInteger(s.index)&&s.index>=0&&s.index<1000&&Number.isFinite(s.seed)&&Array.isArray(s.answers)&&s.answers.length<=1000&&s.answers.every(a=>a==null||Number.isInteger(a)&&a>=0&&a<5)&&Array.isArray(s.times)&&s.times.every(t=>Number.isFinite(t)&&t>=0)&&Array.isArray(s.flags)&&(!s.retry||s.retry.length<=1000&&s.retry.every(x=>Number.isInteger(x.type)&&x.type>=0&&x.type<6&&Number.isFinite(x.seed)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=2&&[1,2,3].includes(x.generator??2)))&&Number.isFinite(s.end);
+ let valid=s=>s&&[1,2,3,4,5,6,7].includes(s.generator??2)&&Number.isInteger(s.type)&&s.type>=0&&s.type<=6&&Number.isInteger(s.level)&&s.level>=0&&s.level<=2&&Number.isInteger(s.total)&&s.total>=0&&s.total<=1000&&Number.isInteger(s.index)&&s.index>=0&&s.index<1000&&Number.isFinite(s.seed)&&Array.isArray(s.answers)&&s.answers.length<=1000&&s.answers.every(a=>a==null||Number.isInteger(a)&&a>=0&&a<5)&&Array.isArray(s.times)&&s.times.every(t=>Number.isFinite(t)&&t>=0)&&Array.isArray(s.flags)&&(!s.retry||s.retry.length<=1000&&s.retry.every(x=>Number.isInteger(x.type)&&x.type>=0&&x.type<6&&Number.isFinite(x.seed)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=2&&[1,2,3].includes(x.generator??2)))&&Number.isFinite(s.end);
  if(!v.history.every(valid)||!Object.entries(v.sessions).every(([k,s])=>[...routes,'simulation'].includes(k)&&valid(s)))throw Error();
- const notebook=v.notebook||{};if(typeof notebook!=='object'||Array.isArray(notebook)||Object.keys(notebook).length>10000||!Object.entries(notebook).every(([id,e])=>e&&e.ref&&id===notebookKey(e.ref)&&Number.isInteger(e.ref.type)&&e.ref.type>=0&&e.ref.type<6&&Number.isFinite(e.ref.seed)&&[0,1,2].includes(e.ref.level)&&[1,2,3,4,5,6].includes(e.ref.generator)&&(!e.note||typeof e.note==='string'&&e.note.length<=3000)))throw Error();if(confirm('Replace local progress with this file?')){data={sessions:v.sessions,history:v.history,notebook};save();render()}}catch{document.querySelector('#status').textContent='Import failed. Choose a valid SpatialPAT export under 5 MB.'}};return
+ const notebook=v.notebook||{};if(typeof notebook!=='object'||Array.isArray(notebook)||Object.keys(notebook).length>10000||!Object.entries(notebook).every(([id,e])=>e&&e.ref&&id===notebookKey(e.ref)&&Number.isInteger(e.ref.type)&&e.ref.type>=0&&e.ref.type<6&&Number.isFinite(e.ref.seed)&&[0,1,2].includes(e.ref.level)&&[1,2,3,4,5,6,7].includes(e.ref.generator)&&(!e.note||typeof e.note==='string'&&e.note.length<=3000)))throw Error();if(confirm('Replace local progress with this file?')){data={sessions:v.sessions,history:v.history,notebook};save();render()}}catch{document.querySelector('#status').textContent='Import failed. Choose a valid SpatialPAT export under 5 MB.'}};return
  }
  if(type<0){app.innerHTML='<p class="eyebrow">FREE DAT PRACTICE</p><h1>Build your spatial intuition.</h1><p>Practice one skill at a time. Understand each answer. Track your progress.</p><div class="grid">'+names.map((n,i)=>'<a class="card" href="#'+routes[i]+'">'+(nextQuestion(i,5102).diagram.match(/<svg[\s\S]*?<\/svg>/)?.[0]||'')+'<strong>'+n+'</strong>'+descriptions[i]+'</a>').join('')+'</div><div class="banner"><h2>Bring all six skills together.</h2><p>90 questions · 60 minutes · Review and flag questions</p><a href="#simulation">Start a PAT simulation →</a></div>';return}
  let s=active(),exam=type===6,head='<a href="#">← Practice studio</a><h1>'+(names[type]||'PAT simulation')+'</h1>';
