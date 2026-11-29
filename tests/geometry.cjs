@@ -43,7 +43,7 @@ for(let type=0;type<6;type++) for(let level=0;level<3;level++) for(let seed=0;se
   assert.equal(valid.filter(Boolean).length,1);
   assert.ok(valid[q.key]);
  }
- if(type===1) {
+ if(type===1 && !q.prompt.includes("plate")) {
   const heights=q.why.match(/Front heights are ([\d, ]+)/)[1].split(',').map(Number);
   const target=q.why.match(/end heights ([\d, ]+)/)[1].split(',').map(Number);
   const valid=q.choices.map(option=>{
@@ -75,7 +75,7 @@ for(let type=0;type<6;type++) for(let level=0;level<3;level++) for(let seed=0;se
   const valid=q.choices.map(c=>signature(circles(c))===signature(expected));
   assert.equal(valid.filter(Boolean).length,1);assert.ok(valid[q.key]);
  }
- if(type===4) {
+ if(type===4 && !q.audit) {
   const rand=random(seed),size=4,occupied=new Set();
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const height=1+rand(level+2);
@@ -91,7 +91,7 @@ for(let type=0;type<6;type++) for(let level=0;level<3;level++) for(let seed=0;se
   }
   assert.equal(Number(q.choices[q.key]),count);
  }
- if(type===5) {
+ if(type===5 && !q.prompt.includes("prism")) {
   const labels=texts(q.diagram);
   // Fold the net around its center B. The front B, upper tab E,
   // and right neighbor C form the reference visible corner.
@@ -103,6 +103,31 @@ for(let type=0;type<6;type++) for(let level=0;level<3;level++) for(let seed=0;se
   });
   assert.equal(valid.filter(Boolean).length,1);assert.ok(valid[q.key]);
  }
+
+ if(q.audit){
+ const {units,target}=q.audit;
+ const occupied=new Set(units.map(p=>p.join(',')));
+ const total=units.filter(([x,y,z])=>[[x-1,y,z],[x+1,y,z],[x,y-1,z],[x,y+1,z],[x,y,z+1]].filter(p=>!occupied.has(p.join(','))).length===target).length;
+ assert.ok(total>0);assert.equal(Number(q.choices[q.key]),total);
+ assert.ok(!q.diagram.includes('height table'));
+ }
+ if(q.prompt.includes('plate?')){
+ const diagrams=q.diagram.match(/<svg[\s\S]*?<\/svg>/g);
+ const circle=diagrams[0].match(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
+ const center=q.prompt.includes('front view')?Number(circle[1]):Number(circle[2])+2;
+ const path=v=>v.match(/<path d="([^"]+)"/)[1];
+ const supplied=path(diagrams[1]);
+ const match=q.choices.map(v=>{
+ const drawing=path(v);
+ return drawing.split(' ')[1]==center-Number(circle[3]) && drawing.replace(/M [\d.]+/g,'M x')===supplied.replace(/M [\d.]+/g,'M x');
+ });
+ assert.equal(match.filter(Boolean).length,1);assert.ok(match[q.key]);
+ }
+ if(q.prompt.includes('triangular prism')){
+ const net=texts(q.diagram);
+ assert.deepEqual(texts(q.choices[q.key]),[net[4],net[2],net[1]]);
+ }
+
  checked++;
 }
 console.log(checked+' questions passed geometric checks across six sections and three difficulties.');
