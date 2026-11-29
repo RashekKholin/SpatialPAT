@@ -31,7 +31,13 @@ for(let type=0;type<6;type++) for(let level=0;level<3;level++) for(let seed=0;se
  assert.equal(new Set(q.choices).size,q.choices.length);
  assert.ok(q.key>=0 && q.key<q.choices.length);
  assert.ok(!q.diagram.includes('NaN'));
- if(type===0) {
+ if(type===0 && q.evidence.kind==='profile'){
+  const lengths=p=>p.map((a,i)=>{const b=p[(i+1)%p.length];return Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(7)}).sort().join(',');
+  const correct=lengths(q.evidence.shape);
+  assert.equal(q.evidence.options.filter(p=>lengths(p)===correct).length,1);
+  assert.equal(lengths(q.evidence.options[q.key]),correct);
+ }
+ if(type===0 && q.evidence.kind==='projection') {
   const projections=[[1,2],[0,2],[0,1]].map(pair=>q.evidence.cubes.map(c=>pair.map(i=>c[i])));
   const valid=q.evidence.options.map(o=>projections.some(p=>equivalent(o,p)));
   assert.equal(valid.filter(Boolean).length,1);
